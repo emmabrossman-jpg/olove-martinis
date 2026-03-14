@@ -14,6 +14,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVenue, getMyWantToTry, addWantToTry, removeWantToTry } from '../api/client';
 import { OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts } from '../theme';
 
@@ -71,13 +72,13 @@ export function VenueDetailScreen({ route }: any) {
             style={styles.wantToTryBtn}
             activeOpacity={0.7}
           >
-            <Text style={{ fontSize: 22 }}>{isWanted ? '📌' : '📍'}</Text>
+            <Ionicons name={isWanted ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.fern} />
             <Text style={styles.wantToTryBtnText}>
               {isWanted ? 'Saved' : 'Want to try'}
             </Text>
           </TouchableOpacity>
         </View>
-        <Text style={styles.neighborhood}>📍 {venue.neighborhood}</Text>
+        <Text style={styles.neighborhood}><Ionicons name="location-sharp" size={14} color={colors.fern} /> {venue.neighborhood}</Text>
         {venue.address ? <Text style={styles.address}>{venue.address}</Text> : null}
 
         {venue.latitude != null && venue.longitude != null && (

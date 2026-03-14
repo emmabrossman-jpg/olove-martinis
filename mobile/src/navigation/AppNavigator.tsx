@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text, View } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { FeedScreen } from '../screens/FeedScreen';
 import { SearchScreen } from '../screens/SearchScreen';
@@ -17,12 +18,14 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function TabIcon({ label, focused }: { label: string; focused: boolean }) {
-  const icons: Record<string, string> = {
-    Feed: '🍸',
-    Search: '🔍',
-    Map: '🗺️',
-    Rate: '🫒',
-    Profile: '👤',
+  const iconColor = focused ? colors.olive : colors.textMuted;
+  const size = 24;
+  const iconMap: Record<string, React.ReactNode> = {
+    Feed: <MaterialCommunityIcons name="glass-cocktail" size={size} color={iconColor} />,
+    Search: <Ionicons name="search" size={size} color={iconColor} />,
+    Map: <Ionicons name="map-outline" size={size} color={iconColor} />,
+    Rate: <MaterialCommunityIcons name="fruit-citrus" size={size} color={iconColor} />,
+    Profile: <Ionicons name="person-outline" size={size} color={iconColor} />,
   };
   return (
     <View style={{
@@ -30,9 +33,7 @@ function TabIcon({ label, focused }: { label: string; focused: boolean }) {
       justifyContent: 'center',
       paddingTop: 4,
     }}>
-      <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.45 }}>
-        {icons[label] || '•'}
-      </Text>
+      {iconMap[label] || <Text>•</Text>}
       {focused && (
         <View style={{
           width: 5,
@@ -88,7 +89,7 @@ export function AppNavigator() {
         alignItems: 'center',
         backgroundColor: colors.cream,
       }}>
-        <Text style={{ fontSize: 56 }}>🫒</Text>
+        <MaterialCommunityIcons name="fruit-citrus" size={56} color={colors.olive} />
         <Text style={{
           fontSize: 22,
           fontFamily: fonts.heading,

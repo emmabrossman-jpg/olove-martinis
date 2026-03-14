@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme';
 
 interface OliveRatingProps {
@@ -17,9 +18,13 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
       {olives.map((n) => {
         const filled = n <= rating;
         const olive = (
-          <Text key={n} style={{ fontSize: size, opacity: filled ? 1 : 0.25 }}>
-            🫒
-          </Text>
+          <MaterialCommunityIcons
+            key={n}
+            name="fruit-citrus"
+            size={size}
+            color={filled ? colors.olive : colors.sage}
+            style={{ opacity: filled ? 1 : 0.35 }}
+          />
         );
 
         if (interactive && onRate) {
@@ -38,7 +43,7 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
 export function OliveRatingDisplay({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
     <View style={styles.displayContainer}>
-      <Text style={{ fontSize: size }}>🫒</Text>
+      <MaterialCommunityIcons name="fruit-citrus" size={size} color={colors.olive} />
       <Text style={[styles.ratingText, { fontSize: size + 2 }]}>{rating.toFixed(1)}</Text>
     </View>
   );

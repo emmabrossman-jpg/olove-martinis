@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getMyRatings } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { OliveRating } from '../components/OliveRating';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { FeedItem } from '../types';
 import { colors, fonts } from '../theme';
@@ -39,7 +40,7 @@ export function ProfileScreen({ navigation }: any) {
           </View>
           <Text style={styles.name}>{user?.name}</Text>
           <Text style={styles.stats}>
-            🫒 {ratings?.length || 0} rating{ratings?.length !== 1 ? 's' : ''}
+            {ratings?.length || 0} rating{ratings?.length !== 1 ? 's' : ''}
           </Text>
         </View>
 
@@ -60,7 +61,7 @@ export function ProfileScreen({ navigation }: any) {
               </View>
               <View style={styles.ratingRow}>
                 <Text style={styles.ratingType}>
-                  {item.type === 'martini' ? `🍸 ${item.martiniName}` : '🏠 Venue Overall'}
+                  {item.type === 'martini' ? `Martini: ${item.martiniName}` : 'Venue Overall'}
                 </Text>
                 {item.oliveRating != null && <OliveRating rating={item.oliveRating} size={14} />}
               </View>
@@ -70,7 +71,7 @@ export function ProfileScreen({ navigation }: any) {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No ratings yet 🍸</Text>
+              <Text style={styles.emptyText}>No ratings yet</Text>
             </View>
           }
         />

@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVenues, getBestForTags, getMyWantToTry, addWantToTry, removeWantToTry } from '../api/client';
 import { OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts } from '../theme';
 
@@ -57,7 +58,7 @@ export function SearchScreen({ navigation }: any) {
     <StripedBackground>
       <View style={styles.container}>
         <View style={styles.headerContainer}>
-          <Text style={styles.header}>Discover 🔍</Text>
+          <Text style={styles.header}>Discover</Text>
         </View>
 
         <TextInput
@@ -78,7 +79,7 @@ export function SearchScreen({ navigation }: any) {
                 onPress={() => setMinRating(r)}
               >
                 <Text style={[styles.filterChipText, minRating === r && styles.filterChipTextActive]}>
-                  {r ? `${r}+ 🫒` : 'All'}
+                  {r ? `${r}+` : 'All'}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -132,13 +133,13 @@ export function SearchScreen({ navigation }: any) {
                   <View style={styles.venueHeader}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.venueName}>{item.name}</Text>
-                      <Text style={styles.venueNeighborhood}>📍 {item.neighborhood}</Text>
+                      <Text style={styles.venueNeighborhood}><Ionicons name="location-sharp" size={12} color={colors.textLight} /> {item.neighborhood}</Text>
                     </View>
                     <TouchableOpacity
                       onPress={() => toggleWantToTry.mutate(item.id)}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     >
-                      <Text style={{ fontSize: 22 }}>{isWanted ? '📌' : '📍'}</Text>
+                      <Ionicons name={isWanted ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.fern} />
                     </TouchableOpacity>
                   </View>
                   <View style={styles.venueStats}>

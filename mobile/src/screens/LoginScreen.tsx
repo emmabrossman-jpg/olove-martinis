@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { signup, login } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts } from '../theme';
 
@@ -49,7 +50,11 @@ export function LoginScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.logoContainer}>
-            <Text style={styles.oliveRow}>🫒🫒🫒🫒🫒</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <MaterialCommunityIcons key={i} name="fruit-citrus" size={28} color={colors.olive} />
+              ))}
+            </View>
             <Text style={styles.title}>olove</Text>
             <Text style={styles.titleAccent}>~ martinis ~</Text>
             <View style={styles.wavyLine}>
@@ -111,7 +116,7 @@ export function LoginScreen() {
               disabled={loading}
             >
               <Text style={styles.buttonText}>
-                {loading ? '...' : isSignup ? 'Sign Up 🫒' : 'Log In 🍸'}
+                {loading ? '...' : isSignup ? 'Sign Up' : 'Log In'}
               </Text>
             </TouchableOpacity>
 

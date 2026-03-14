@@ -12,6 +12,7 @@ import { getFeed } from '../api/client';
 import { FeedItem } from '../types';
 import { OliveRating } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts } from '../theme';
 
@@ -41,12 +42,12 @@ function FeedCard({ item, onVenuePress }: { item: FeedItem; onVenuePress: (id: s
             <Text style={styles.userName}>{item.user.name}</Text>
             <Text style={styles.timeAgo}>{timeAgo(item.createdAt)}</Text>
           </View>
-          <Text style={{ fontSize: 20 }}>📌</Text>
+          <Ionicons name="bookmark" size={20} color={colors.fern} />
         </View>
         <Text style={styles.wantToTryLabel}>wants to try</Text>
         <Text style={styles.venueName}>{item.venue.name}</Text>
         {item.venue.neighborhood ? (
-          <Text style={styles.wantToTryNeighborhood}>📍 {item.venue.neighborhood}</Text>
+          <Text style={styles.wantToTryNeighborhood}><Ionicons name="location-sharp" size={12} color={colors.textLight} /> {item.venue.neighborhood}</Text>
         ) : null}
       </TouchableOpacity>
     );
@@ -70,7 +71,7 @@ function FeedCard({ item, onVenuePress }: { item: FeedItem; onVenuePress: (id: s
       </View>
 
       <Text style={styles.ratingType}>
-        {item.type === 'martini' ? `🍸 ${item.martiniName}` : '🏠 Venue Overall'}
+        {item.type === 'martini' ? `Martini: ${item.martiniName}` : 'Venue Overall'}
       </Text>
 
       {item.bestForTags && item.bestForTags.length > 0 && (
@@ -108,7 +109,7 @@ export function FeedScreen({ navigation }: any) {
             <Text style={styles.headerTitle}>olove</Text>
             <Text style={styles.headerSubtitle}>~ martinis ~</Text>
           </View>
-          <Text style={styles.headerOlive}>🫒</Text>
+          <MaterialCommunityIcons name="fruit-citrus" size={36} color={colors.olive} />
         </View>
         <FlatList
           data={feed || []}
@@ -123,7 +124,7 @@ export function FeedScreen({ navigation }: any) {
           ListEmptyComponent={
             !isLoading ? (
               <View style={styles.empty}>
-                <Text style={styles.emptyIcon}>🍸</Text>
+                <MaterialCommunityIcons name="glass-cocktail" size={56} color={colors.sage} />
                 <Text style={styles.emptyText}>No ratings yet</Text>
                 <Text style={styles.emptySubtext}>Be the first to rate a martini!</Text>
               </View>

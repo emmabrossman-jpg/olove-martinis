@@ -19,6 +19,7 @@ import {
   createVenue,
 } from '../api/client';
 import { OliveRating } from '../components/OliveRating';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { Venue } from '../types';
 import { colors, fonts } from '../theme';
@@ -76,7 +77,7 @@ export function RateScreen({ navigation }: any) {
       queryClient.invalidateQueries({ queryKey: ['feed'] });
       queryClient.invalidateQueries({ queryKey: ['venues'] });
       queryClient.invalidateQueries({ queryKey: ['myRatings'] });
-      Alert.alert('🫒 Cheers!', 'Your rating has been saved.');
+      Alert.alert('Cheers!', 'Your rating has been saved.');
       setSelectedVenue(null);
       setShowVenueSearch(true);
       setVenueSearch('');
@@ -127,7 +128,7 @@ export function RateScreen({ navigation }: any) {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <Text style={styles.header}>Rate a Martini 🍸</Text>
+          <Text style={styles.header}>Rate a Martini</Text>
 
           {showVenueSearch ? (
             <View>
@@ -152,7 +153,7 @@ export function RateScreen({ navigation }: any) {
                       }}
                     >
                       <Text style={styles.venueOptionName}>{v.name}</Text>
-                      <Text style={styles.venueOptionNeighborhood}>📍 {v.neighborhood}</Text>
+                      <Text style={styles.venueOptionNeighborhood}><Ionicons name="location-sharp" size={12} color={colors.textLight} /> {v.neighborhood}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -163,7 +164,7 @@ export function RateScreen({ navigation }: any) {
             </View>
           ) : (
             <View style={styles.selectedVenue}>
-              <Text style={styles.selectedVenueName}>📍 {selectedVenue?.name}</Text>
+              <Text style={styles.selectedVenueName}><Ionicons name="location-sharp" size={14} color={colors.olive} /> {selectedVenue?.name}</Text>
               <TouchableOpacity onPress={() => { setSelectedVenue(null); setShowVenueSearch(true); }}>
                 <Text style={styles.changeText}>Change</Text>
               </TouchableOpacity>
@@ -195,7 +196,7 @@ export function RateScreen({ navigation }: any) {
               onPress={() => setRatingType('martini')}
             >
               <Text style={[styles.toggleText, ratingType === 'martini' && styles.toggleTextActive]}>
-                🍸 A Martini
+                A Martini
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -203,7 +204,7 @@ export function RateScreen({ navigation }: any) {
               onPress={() => setRatingType('venue')}
             >
               <Text style={[styles.toggleText, ratingType === 'venue' && styles.toggleTextActive]}>
-                🏠 The Venue
+                The Venue
               </Text>
             </TouchableOpacity>
           </View>
@@ -262,7 +263,7 @@ export function RateScreen({ navigation }: any) {
             disabled={submitMutation.isPending}
           >
             <Text style={styles.submitBtnText}>
-              {submitMutation.isPending ? 'Submitting...' : 'Submit Rating 🫒'}
+              {submitMutation.isPending ? 'Submitting...' : 'Submit Rating'}
             </Text>
           </TouchableOpacity>
         </ScrollView>
