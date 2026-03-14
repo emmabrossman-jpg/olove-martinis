@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { colors, fonts } from '../theme';
 
 interface OliveRatingProps {
   rating: number;
@@ -16,14 +17,14 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
       {olives.map((n) => {
         const filled = n <= rating;
         const olive = (
-          <Text key={n} style={[styles.olive, { fontSize: size }]}>
-            {filled ? '🫒' : '⚪'}
+          <Text key={n} style={{ fontSize: size, opacity: filled ? 1 : 0.25 }}>
+            🫒
           </Text>
         );
 
         if (interactive && onRate) {
           return (
-            <TouchableOpacity key={n} onPress={() => onRate(n)}>
+            <TouchableOpacity key={n} onPress={() => onRate(n)} style={styles.touchable}>
               {olive}
             </TouchableOpacity>
           );
@@ -37,8 +38,8 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
 export function OliveRatingDisplay({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
     <View style={styles.displayContainer}>
-      <Text style={[styles.olive, { fontSize: size }]}>🫒</Text>
-      <Text style={[styles.ratingText, { fontSize: size }]}>{rating.toFixed(1)}</Text>
+      <Text style={{ fontSize: size }}>🫒</Text>
+      <Text style={[styles.ratingText, { fontSize: size + 2 }]}>{rating.toFixed(1)}</Text>
     </View>
   );
 }
@@ -48,16 +49,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
   },
+  touchable: {
+    padding: 4,
+  },
   displayContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
-  olive: {
-    fontSize: 24,
-  },
   ratingText: {
-    fontWeight: '600',
-    color: '#2d5016',
+    fontFamily: fonts.heading,
+    color: colors.olive,
   },
 });

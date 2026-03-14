@@ -13,8 +13,11 @@ export interface Venue {
   address: string;
   neighborhood: string;
   resyUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
   avgVenueRating: number | null;
   avgMartiniRating: number | null;
+  ratingCount?: number;
   createdAt: string;
   addedBy: string;
   bestForTags?: BestForTagCount[];
@@ -53,14 +56,14 @@ export interface BestForTagCount extends BestForTag {
   count: number;
 }
 
-// Feed item is either a martini rating or a venue rating
+// Feed item is a martini rating, venue rating, or want-to-try
 export interface FeedItem {
   id: string;
-  type: 'martini' | 'venue';
+  type: 'martini' | 'venue' | 'wantToTry';
   userId: string;
   venueId: string;
-  oliveRating: number;
-  reviewText: string | null;
+  oliveRating?: number;
+  reviewText?: string | null;
   createdAt: string;
   martiniName?: string;
   bestForTags?: BestForTag[];

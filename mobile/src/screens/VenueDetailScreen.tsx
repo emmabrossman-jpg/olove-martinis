@@ -7,18 +7,44 @@ import {
   StyleSheet,
   Linking,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
-import { getVenue } from '../api/client';
-import { OliveRating, OliveRatingDisplay } from '../components/OliveRating';
+import MapView, { Marker } from 'react-native-maps';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getVenue, getMyWantToTry, addWantToTry, removeWantToTry } from '../api/client';
+import { OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { StripedBackground } from '../components/StripedBackground';
+import { colors, fonts } from '../theme';
 
 export function VenueDetailScreen({ route }: any) {
   const { venueId } = route.params;
+  const queryClient = useQueryClient();
 
   const { data: venue, isLoading } = useQuery({
     queryKey: ['venue', venueId],
     queryFn: () => getVenue(venueId),
+  });
+
+  const { data: wantToTryIds = [] } = useQuery({
+    queryKey: ['myWantToTry'],
+    queryFn: getMyWantToTry,
+  });
+
+  const isWanted = wantToTryIds.includes(venueId);
+
+  const toggleWantToTry = useMutation({
+    mutationFn: async () => {
+      if (isWanted) {
+        await removeWantToTry(venueId);
+      } else {
+        await addWantToTry(venueId);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myWantToTry'] });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
+    },
   });
 
   const handleBookResy = () => {
@@ -30,68 +56,121 @@ export function VenueDetailScreen({ route }: any) {
   if (isLoading || !venue) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#2d5016" />
+        <ActivityIndicator size="large" color={colors.olive} />
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.name}>{venue.name}</Text>
-      <Text style={styles.neighborhood}>{venue.neighborhood}</Text>
-      {venue.address && <Text style={styles.address}>{venue.address}</Text>}
-
-      {/* Ratings Summary */}
-      <View style={styles.ratingsRow}>
-        {venue.avgVenueRating != null && (
-          <View style={styles.ratingBox}>
-            <Text style={styles.ratingLabel}>Venue</Text>
-            <OliveRatingDisplay rating={venue.avgVenueRating} size={20} />
-          </View>
-        )}
-        {venue.avgMartiniRating != null && (
-          <View style={styles.ratingBox}>
-            <Text style={styles.ratingLabel}>Martinis</Text>
-            <OliveRatingDisplay rating={venue.avgMartiniRating} size={20} />
-          </View>
-        )}
-      </View>
-
-      {/* Best For Tags */}
-      {venue.bestForTags && venue.bestForTags.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Best For</Text>
-          <View style={styles.tagsRow}>
-            {venue.bestForTags.map((tag) => (
-              <BestForBadge key={tag.id} name={tag.name} />
-            ))}
-          </View>
+    <StripedBackground>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <View style={styles.nameRow}>
+          <Text style={[styles.name, { flex: 1 }]}>{venue.name}</Text>
+          <TouchableOpacity
+            onPress={() => toggleWantToTry.mutate()}
+            style={styles.wantToTryBtn}
+            activeOpacity={0.7}
+          >
+            <Text style={{ fontSize: 22 }}>{isWanted ? '📌' : '📍'}</Text>
+            <Text style={styles.wantToTryBtnText}>
+              {isWanted ? 'Saved' : 'Want to try'}
+            </Text>
+          </TouchableOpacity>
         </View>
-      )}
+        <Text style={styles.neighborhood}>📍 {venue.neighborhood}</Text>
+        {venue.address ? <Text style={styles.address}>{venue.address}</Text> : null}
 
-      {/* Book on Resy */}
-      {venue.resyUrl && (
-        <TouchableOpacity style={styles.resyButton} onPress={handleBookResy}>
-          <Text style={styles.resyButtonText}>Book on Resy</Text>
-        </TouchableOpacity>
-      )}
+        {venue.latitude != null && venue.longitude != null && (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => {
+              const url = Platform.select({
+                ios: `maps:0,0?q=${venue.latitude},${venue.longitude}`,
+                default: `geo:${venue.latitude},${venue.longitude}?q=${venue.latitude},${venue.longitude}`,
+              });
+              Linking.openURL(url);
+            }}
+            style={styles.miniMapContainer}
+          >
+            <MapView
+              style={styles.miniMap}
+              initialRegion={{
+                latitude: venue.latitude,
+                longitude: venue.longitude,
+                latitudeDelta: 0.005,
+                longitudeDelta: 0.005,
+              }}
+              scrollEnabled={false}
+              zoomEnabled={false}
+              rotateEnabled={false}
+              pitchEnabled={false}
+              pointerEvents="none"
+            >
+              <Marker
+                coordinate={{
+                  latitude: venue.latitude,
+                  longitude: venue.longitude,
+                }}
+                pinColor={colors.olive}
+              />
+            </MapView>
+          </TouchableOpacity>
+        )}
 
-      {/* Recent Ratings - placeholder, populated from venue detail endpoint */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Ratings</Text>
-        <Text style={styles.placeholder}>Ratings will appear here</Text>
-      </View>
-    </ScrollView>
+        <View style={styles.ratingsCard}>
+          <View style={styles.ratingsRow}>
+            {venue.avgVenueRating != null && (
+              <View style={styles.ratingBox}>
+                <Text style={styles.ratingLabel}>VENUE</Text>
+                <OliveRatingDisplay rating={venue.avgVenueRating} size={22} />
+              </View>
+            )}
+            {venue.avgMartiniRating != null && (
+              <View style={styles.ratingBox}>
+                <Text style={styles.ratingLabel}>MARTINIS</Text>
+                <OliveRatingDisplay rating={venue.avgMartiniRating} size={22} />
+              </View>
+            )}
+          </View>
+          {venue.ratingCount != null && venue.ratingCount > 0 && (
+            <Text style={styles.ratingCountText}>
+              {venue.ratingCount} {venue.ratingCount === 1 ? 'rating' : 'ratings'} total
+            </Text>
+          )}
+        </View>
+
+        {venue.bestForTags && venue.bestForTags.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Best For</Text>
+            <View style={styles.tagsRow}>
+              {venue.bestForTags.map((tag: any) => (
+                <BestForBadge key={tag.id} name={tag.name} />
+              ))}
+            </View>
+          </View>
+        )}
+
+        {venue.resyUrl && (
+          <TouchableOpacity style={styles.resyButton} onPress={handleBookResy} activeOpacity={0.8}>
+            <Text style={styles.resyButtonText}>Book on Resy 🍽️</Text>
+          </TouchableOpacity>
+        )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Recent Ratings</Text>
+          <Text style={styles.placeholder}>Ratings will appear here</Text>
+        </View>
+      </ScrollView>
+    </StripedBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fafaf5',
   },
   content: {
-    padding: 16,
+    padding: 20,
     paddingTop: 60,
     paddingBottom: 40,
   },
@@ -99,65 +178,108 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fafaf5',
+    backgroundColor: colors.cream,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   name: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#2d5016',
+    fontSize: 32,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+  },
+  wantToTryBtn: {
+    alignItems: 'center',
+    paddingTop: 4,
+  },
+  wantToTryBtnText: {
+    fontSize: 10,
+    fontFamily: fonts.bodyMedium,
+    color: colors.fern,
+    marginTop: 2,
   },
   neighborhood: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 15,
+    color: colors.fern,
+    fontFamily: fonts.bodyMedium,
     marginTop: 4,
   },
   address: {
-    fontSize: 14,
-    color: '#888',
+    fontSize: 13,
+    color: colors.textMuted,
+    fontFamily: fonts.body,
     marginTop: 2,
+  },
+  miniMapContainer: {
+    marginTop: 12,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.sage,
+    overflow: 'hidden',
+  },
+  miniMap: {
+    height: 150,
+    borderRadius: 14,
+  },
+  ratingsCard: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 16,
+    padding: 20,
+    marginTop: 20,
+    borderWidth: 2,
+    borderColor: colors.sage,
   },
   ratingsRow: {
     flexDirection: 'row',
-    gap: 24,
-    marginTop: 20,
+    justifyContent: 'space-around',
   },
   ratingBox: {
     alignItems: 'center',
+    gap: 6,
   },
   ratingLabel: {
+    fontSize: 10,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.textMuted,
+    letterSpacing: 1.5,
+  },
+  ratingCountText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#888',
-    marginBottom: 4,
-    textTransform: 'uppercase',
+    fontFamily: fonts.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 10,
   },
   section: {
     marginTop: 24,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: 18,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    marginBottom: 10,
   },
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
   resyButton: {
-    backgroundColor: '#c41200',
+    backgroundColor: colors.resy,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 24,
   },
   resyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
+    color: colors.white,
+    fontSize: 17,
+    fontFamily: fonts.bodySemiBold,
   },
   placeholder: {
-    color: '#bbb',
+    color: colors.textMuted,
+    fontFamily: fonts.body,
     fontStyle: 'italic',
   },
 });

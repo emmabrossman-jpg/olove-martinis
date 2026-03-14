@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import { geocodeAddress } from '../utils/geocode';
 
 const router = Router();
 
@@ -57,8 +58,11 @@ router.get('/', authenticate, async (req: AuthRequest, res: Response) => {
         address: v.address,
         neighborhood: v.neighborhood,
         resyUrl: v.resyUrl,
+        latitude: v.latitude,
+        longitude: v.longitude,
         avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,
         avgMartiniRating: martiniAvg ? Math.round(martiniAvg * 10) / 10 : null,
+        ratingCount: v.venueRatings.length + v.martiniRatings.length,
         createdAt: v.createdAt,
         addedBy: v.addedById,
         bestForTags,
@@ -136,8 +140,11 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
       address: venue.address,
       neighborhood: venue.neighborhood,
       resyUrl: venue.resyUrl,
+      latitude: venue.latitude,
+      longitude: venue.longitude,
       avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,
       avgMartiniRating: martiniAvg ? Math.round(martiniAvg * 10) / 10 : null,
+      ratingCount: venue.venueRatings.length + venue.martiniRatings.length,
       createdAt: venue.createdAt,
       addedBy: venue.addedById,
       bestForTags: Object.values(tagCounts).sort((a, b) => b.count - a.count),
@@ -160,12 +167,24 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
       return;
     }
 
+    let latitude: number | null = null;
+    let longitude: number | null = null;
+    if (address) {
+      const coords = await geocodeAddress(address);
+      if (coords) {
+        latitude = coords.latitude;
+        longitude = coords.longitude;
+      }
+    }
+
     const venue = await prisma.venue.create({
       data: {
         name,
         address: address || '',
         neighborhood: neighborhood || '',
         resyUrl: resyUrl || null,
+        latitude,
+        longitude,
         addedById: req.userId!,
       },
     });

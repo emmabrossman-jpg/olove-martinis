@@ -12,6 +12,8 @@ import { getFeed } from '../api/client';
 import { FeedItem } from '../types';
 import { OliveRating } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { StripedBackground } from '../components/StripedBackground';
+import { colors, fonts } from '../theme';
 
 function timeAgo(dateStr: string): string {
   const now = Date.now();
@@ -24,21 +26,53 @@ function timeAgo(dateStr: string): string {
 }
 
 function FeedCard({ item, onVenuePress }: { item: FeedItem; onVenuePress: (id: string) => void }) {
+  if (item.type === 'wantToTry') {
+    return (
+      <TouchableOpacity
+        style={styles.wantToTryCard}
+        onPress={() => onVenuePress(item.venueId)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.cardHeader}>
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarText}>{item.user.name.charAt(0).toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.userName}>{item.user.name}</Text>
+            <Text style={styles.timeAgo}>{timeAgo(item.createdAt)}</Text>
+          </View>
+          <Text style={{ fontSize: 20 }}>📌</Text>
+        </View>
+        <Text style={styles.wantToTryLabel}>wants to try</Text>
+        <Text style={styles.venueName}>{item.venue.name}</Text>
+        {item.venue.neighborhood ? (
+          <Text style={styles.wantToTryNeighborhood}>📍 {item.venue.neighborhood}</Text>
+        ) : null}
+      </TouchableOpacity>
+    );
+  }
+
   return (
-    <TouchableOpacity style={styles.card} onPress={() => onVenuePress(item.venueId)}>
+    <TouchableOpacity style={styles.card} onPress={() => onVenuePress(item.venueId)} activeOpacity={0.7}>
       <View style={styles.cardHeader}>
-        <Text style={styles.userName}>{item.user.name}</Text>
-        <Text style={styles.timeAgo}>{timeAgo(item.createdAt)}</Text>
+        <View style={styles.avatarCircle}>
+          <Text style={styles.avatarText}>{item.user.name.charAt(0).toUpperCase()}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.userName}>{item.user.name}</Text>
+          <Text style={styles.timeAgo}>{timeAgo(item.createdAt)}</Text>
+        </View>
       </View>
-      <Text style={styles.venueName}>{item.venue.name}</Text>
-      <View style={styles.ratingRow}>
-        {item.type === 'martini' ? (
-          <Text style={styles.martiniName}>{item.martiniName}</Text>
-        ) : (
-          <Text style={styles.martiniName}>Venue Overall</Text>
-        )}
-        <OliveRating rating={item.oliveRating} size={18} />
+
+      <View style={styles.venueRow}>
+        <Text style={styles.venueName}>{item.venue.name}</Text>
+        {item.oliveRating != null && <OliveRating rating={item.oliveRating} size={16} />}
       </View>
+
+      <Text style={styles.ratingType}>
+        {item.type === 'martini' ? `🍸 ${item.martiniName}` : '🏠 Venue Overall'}
+      </Text>
+
       {item.bestForTags && item.bestForTags.length > 0 && (
         <View style={styles.tagsRow}>
           {item.bestForTags.map((tag) => (
@@ -46,7 +80,12 @@ function FeedCard({ item, onVenuePress }: { item: FeedItem; onVenuePress: (id: s
           ))}
         </View>
       )}
-      {item.reviewText && <Text style={styles.review}>"{item.reviewText}"</Text>}
+
+      {item.reviewText && (
+        <View style={styles.reviewBubble}>
+          <Text style={styles.review}>"{item.reviewText}"</Text>
+        </View>
+      )}
     </TouchableOpacity>
   );
 }
@@ -62,106 +101,191 @@ export function FeedScreen({ navigation }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>🫒 olove martinis</Text>
-      <FlatList
-        data={feed || []}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <FeedCard item={item} onVenuePress={handleVenuePress} />
-        )}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          !isLoading ? (
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>No ratings yet.</Text>
-              <Text style={styles.emptySubtext}>Be the first to rate a martini!</Text>
-            </View>
-          ) : null
-        }
-      />
-    </View>
+    <StripedBackground>
+      <View style={styles.container}>
+        <View style={styles.headerContainer}>
+          <View>
+            <Text style={styles.headerTitle}>olove</Text>
+            <Text style={styles.headerSubtitle}>~ martinis ~</Text>
+          </View>
+          <Text style={styles.headerOlive}>🫒</Text>
+        </View>
+        <FlatList
+          data={feed || []}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <FeedCard item={item} onVenuePress={handleVenuePress} />
+          )}
+          refreshControl={
+            <RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor={colors.olive} />
+          }
+          contentContainerStyle={styles.list}
+          ListEmptyComponent={
+            !isLoading ? (
+              <View style={styles.empty}>
+                <Text style={styles.emptyIcon}>🍸</Text>
+                <Text style={styles.emptyText}>No ratings yet</Text>
+                <Text style={styles.emptySubtext}>Be the first to rate a martini!</Text>
+              </View>
+            ) : null
+          }
+        />
+      </View>
+    </StripedBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fafaf5',
   },
-  header: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2d5016',
-    paddingHorizontal: 16,
-    paddingTop: 60,
-    paddingBottom: 12,
-  },
-  list: {
-    padding: 16,
-    paddingTop: 0,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#eee',
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  userName: {
-    fontWeight: '600',
-    color: '#333',
-    fontSize: 14,
-  },
-  timeAgo: {
-    color: '#999',
-    fontSize: 12,
-  },
-  venueName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2d5016',
-    marginBottom: 6,
-  },
-  ratingRow: {
+  headerContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 16,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderBottomWidth: 2,
+    borderBottomColor: colors.sage,
   },
-  martiniName: {
+  headerTitle: {
+    fontSize: 30,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    letterSpacing: 2,
+  },
+  headerSubtitle: {
+    fontSize: 12,
+    fontFamily: fonts.headingRegular,
+    color: colors.fern,
+    letterSpacing: 3,
+    marginTop: -4,
+  },
+  headerOlive: {
+    fontSize: 36,
+  },
+  list: {
+    padding: 16,
+    paddingBottom: 32,
+  },
+  card: {
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  wantToTryCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 2,
+    borderColor: colors.sage,
+    borderStyle: 'dashed' as any,
+  },
+  wantToTryLabel: {
+    fontSize: 12,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.fern,
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
+    marginBottom: 2,
+  },
+  wantToTryNeighborhood: {
+    fontSize: 12,
+    color: colors.textLight,
+    fontFamily: fonts.body,
+    marginTop: 4,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+    gap: 10,
+  },
+  avatarCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.stripeGreen,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.sage,
+  },
+  avatarText: {
+    fontSize: 15,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.olive,
+  },
+  userName: {
+    fontFamily: fonts.bodySemiBold,
+    color: colors.textDark,
     fontSize: 14,
-    color: '#555',
-    fontStyle: 'italic',
+  },
+  timeAgo: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontFamily: fonts.body,
+  },
+  venueRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  venueName: {
+    fontSize: 19,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    flex: 1,
+  },
+  ratingType: {
+    fontSize: 13,
+    color: colors.fern,
+    fontFamily: fonts.bodyMedium,
+    marginBottom: 8,
   },
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginBottom: 6,
   },
+  reviewBubble: {
+    backgroundColor: colors.stripeGreen,
+    borderRadius: 12,
+    padding: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.sage,
+  },
   review: {
     fontSize: 14,
-    color: '#444',
+    color: colors.textMedium,
+    fontFamily: fonts.body,
     fontStyle: 'italic',
+    lineHeight: 20,
   },
   empty: {
     alignItems: 'center',
     paddingTop: 80,
   },
+  emptyIcon: {
+    fontSize: 56,
+    marginBottom: 12,
+  },
   emptyText: {
-    fontSize: 18,
-    color: '#999',
+    fontSize: 20,
+    color: colors.textLight,
+    fontFamily: fonts.heading,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#bbb',
+    fontSize: 13,
+    color: colors.textMuted,
+    fontFamily: fonts.body,
     marginTop: 4,
   },
 });

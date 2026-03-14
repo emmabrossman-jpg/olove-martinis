@@ -17,6 +17,7 @@ model User {
   martiniRatings MartiniRating[]
   venueRatings   VenueRating[]
   addedVenues    Venue[]
+  wantToTry      WantToTry[]
   createdInvites InviteCode[]     @relation("CreatedInvites")
   usedInvite     InviteCode?      @relation("UsedInvite")
 }
@@ -27,11 +28,14 @@ model Venue {
   address          String           @default("")
   neighborhood     String           @default("")
   resyUrl          String?
+  latitude         Float?
+  longitude        Float?
   createdAt        DateTime         @default(now())
   addedById        String
   addedBy          User             @relation(fields: [addedById], references: [id])
   martiniRatings   MartiniRating[]
   venueRatings     VenueRating[]
+  wantToTry        WantToTry[]
 }
 
 model MartiniRating {
@@ -72,6 +76,17 @@ model VenueRatingBestFor {
   bestForTag     BestForTag  @relation(fields: [bestForTagId], references: [id])
 
   @@unique([venueRatingId, bestForTagId])
+}
+
+model WantToTry {
+  id        String   @id @default(uuid())
+  userId    String
+  venueId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  venue     Venue    @relation(fields: [venueId], references: [id])
+
+  @@unique([userId, venueId])
 }
 
 model InviteCode {

@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { signup, login } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { StripedBackground } from '../components/StripedBackground';
+import { colors, fonts } from '../theme';
 
 export function LoginScreen() {
   const { setUser } = useAuth();
@@ -40,137 +42,189 @@ export function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.logo}>🫒</Text>
-        <Text style={styles.title}>olove martinis</Text>
-        <Text style={styles.subtitle}>
-          {isSignup ? 'Create your account' : 'Welcome back'}
-        </Text>
+    <StripedBackground>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.logoContainer}>
+            <Text style={styles.oliveRow}>🫒🫒🫒🫒🫒</Text>
+            <Text style={styles.title}>olove</Text>
+            <Text style={styles.titleAccent}>~ martinis ~</Text>
+            <View style={styles.wavyLine}>
+              <Text style={styles.wavyText}>~~~~~~~~~</Text>
+            </View>
+            <Text style={styles.tagline}>rate every martini in NYC</Text>
+            <Text style={styles.taglineBold}>one olive at a time</Text>
+          </View>
 
-        {isSignup && (
-          <TextInput
-            style={styles.input}
-            placeholder="Name"
-            placeholderTextColor="#999"
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
-          />
-        )}
+          <View style={styles.formCard}>
+            <Text style={styles.formTitle}>
+              {isSignup ? 'Join the club' : 'Welcome back'}
+            </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          placeholderTextColor="#999"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
+            {isSignup && (
+              <TextInput
+                style={styles.input}
+                placeholder="Your name"
+                placeholderTextColor={colors.textMuted}
+                value={name}
+                onChangeText={setName}
+                autoCapitalize="words"
+              />
+            )}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          placeholderTextColor="#999"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              placeholderTextColor={colors.textMuted}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
 
-        {isSignup && (
-          <TextInput
-            style={styles.input}
-            placeholder="Invite Code"
-            placeholderTextColor="#999"
-            value={inviteCode}
-            onChangeText={setInviteCode}
-            autoCapitalize="characters"
-          />
-        )}
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              placeholderTextColor={colors.textMuted}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+            />
 
-        <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
-          onPress={handleSubmit}
-          disabled={loading}
-        >
-          <Text style={styles.buttonText}>
-            {loading ? '...' : isSignup ? 'Sign Up' : 'Log In'}
-          </Text>
-        </TouchableOpacity>
+            {isSignup && (
+              <TextInput
+                style={styles.input}
+                placeholder="Invite code"
+                placeholderTextColor={colors.textMuted}
+                value={inviteCode}
+                onChangeText={setInviteCode}
+                autoCapitalize="characters"
+              />
+            )}
 
-        <TouchableOpacity onPress={() => setIsSignup(!isSignup)}>
-          <Text style={styles.switchText}>
-            {isSignup
-              ? 'Already have an account? Log in'
-              : "Have an invite code? Sign up"}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>
+                {loading ? '...' : isSignup ? 'Sign Up 🫒' : 'Log In 🍸'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => setIsSignup(!isSignup)}>
+              <Text style={styles.switchText}>
+                {isSignup
+                  ? 'Already have an account? Log in'
+                  : 'Have an invite code? Sign up'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </StripedBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fafaf5',
   },
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 32,
+    padding: 24,
   },
-  logo: {
-    fontSize: 64,
-    textAlign: 'center',
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  oliveRow: {
+    fontSize: 28,
+    letterSpacing: 8,
     marginBottom: 8,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '700',
-    textAlign: 'center',
-    color: '#2d5016',
-    marginBottom: 4,
+    fontSize: 52,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    letterSpacing: 3,
   },
-  subtitle: {
-    fontSize: 16,
+  titleAccent: {
+    fontSize: 20,
+    fontFamily: fonts.headingRegular,
+    color: colors.fern,
+    letterSpacing: 3,
+    marginTop: -4,
+  },
+  wavyLine: {
+    marginVertical: 8,
+  },
+  wavyText: {
+    fontSize: 18,
+    color: colors.sage,
+    letterSpacing: 4,
+  },
+  tagline: {
+    fontSize: 14,
+    fontFamily: fonts.body,
+    color: colors.textLight,
+  },
+  taglineBold: {
+    fontSize: 14,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.olive,
+    marginTop: 2,
+  },
+  formCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 2,
+    borderColor: colors.sage,
+  },
+  formTitle: {
+    fontSize: 22,
+    fontFamily: fonts.heading,
+    color: colors.olive,
     textAlign: 'center',
-    color: '#666',
-    marginBottom: 32,
+    marginBottom: 20,
   },
   input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.border,
     borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
+    padding: 15,
+    fontSize: 15,
+    fontFamily: fonts.body,
+    color: colors.textDark,
     marginBottom: 12,
-    color: '#333',
   },
   button: {
-    backgroundColor: '#2d5016',
+    backgroundColor: colors.olive,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 16,
+    marginTop: 4,
+    marginBottom: 12,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
+    color: colors.white,
+    fontSize: 17,
+    fontFamily: fonts.bodySemiBold,
+    letterSpacing: 0.5,
   },
   switchText: {
     textAlign: 'center',
-    color: '#2d5016',
-    fontSize: 14,
+    color: colors.fern,
+    fontSize: 13,
+    fontFamily: fonts.bodyMedium,
   },
 });

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import {
   SignupRequest,
@@ -15,20 +16,33 @@ import {
 } from '../types';
 
 const API_BASE = __DEV__
-  ? 'http://localhost:3000/api/v1'
+  ? Platform.OS === 'web'
+    ? 'http://localhost:3000/api/v1'
+    : 'http://192.168.1.27:3000/api/v1'
   : 'https://your-production-url.com/api/v1'; // TODO: update for prod
 
 const TOKEN_KEY = 'auth_token';
 
 async function getToken(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    return localStorage.getItem(TOKEN_KEY);
+  }
   return SecureStore.getItemAsync(TOKEN_KEY);
 }
 
 export async function setToken(token: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    localStorage.setItem(TOKEN_KEY, token);
+    return;
+  }
   await SecureStore.setItemAsync(TOKEN_KEY, token);
 }
 
 export async function clearToken(): Promise<void> {
+  if (Platform.OS === 'web') {
+    localStorage.removeItem(TOKEN_KEY);
+    return;
+  }
   await SecureStore.deleteItemAsync(TOKEN_KEY);
 }
 
@@ -132,6 +146,20 @@ export async function createVenueRating(
 
 export async function getMyRatings(): Promise<FeedItem[]> {
   return request<FeedItem[]>('/me/ratings');
+}
+
+// ── Want to Try ──
+
+export async function addWantToTry(venueId: string): Promise<void> {
+  await request(`/venues/${venueId}/want-to-try`, { method: 'POST' });
+}
+
+export async function removeWantToTry(venueId: string): Promise<void> {
+  await request(`/venues/${venueId}/want-to-try`, { method: 'DELETE' });
+}
+
+export async function getMyWantToTry(): Promise<string[]> {
+  return request<string[]>('/me/want-to-try');
 }
 
 // ── Best For Tags ──

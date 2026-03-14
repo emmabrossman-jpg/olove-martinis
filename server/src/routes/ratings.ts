@@ -100,7 +100,7 @@ router.get('/feed', authenticate, async (req: AuthRequest, res: Response) => {
     const limit = 20;
     const skip = (page - 1) * limit;
 
-    const [martiniRatings, venueRatings] = await Promise.all([
+    const [martiniRatings, venueRatings, wantToTryItems] = await Promise.all([
       prisma.martiniRating.findMany({
         include: {
           user: { select: { id: true, name: true, email: true, createdAt: true } },
@@ -115,6 +115,15 @@ router.get('/feed', authenticate, async (req: AuthRequest, res: Response) => {
           user: { select: { id: true, name: true, email: true, createdAt: true } },
           venue: true,
           bestForTags: { include: { bestForTag: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        skip,
+      }),
+      prisma.wantToTry.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true, createdAt: true } },
+          venue: true,
         },
         orderBy: { createdAt: 'desc' },
         take: limit,
@@ -146,6 +155,15 @@ router.get('/feed', authenticate, async (req: AuthRequest, res: Response) => {
         bestForTags: r.bestForTags.map((bt) => bt.bestForTag),
         user: r.user,
         venue: r.venue,
+      })),
+      ...wantToTryItems.map((w) => ({
+        id: w.id,
+        type: 'wantToTry' as const,
+        userId: w.userId,
+        venueId: w.venueId,
+        createdAt: w.createdAt.toISOString(),
+        user: w.user,
+        venue: w.venue,
       })),
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
@@ -227,6 +245,71 @@ router.get('/me/ratings', authenticate, async (req: AuthRequest, res: Response) 
     res.json(ratings);
   } catch (err) {
     console.error('My ratings error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// POST /venues/:id/want-to-try — mark a venue as want-to-try
+router.post('/venues/:id/want-to-try', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const venue = await prisma.venue.findUnique({ where: { id: req.params.id } });
+    if (!venue) {
+      res.status(404).json({ message: 'Venue not found' });
+      return;
+    }
+
+    const existing = await prisma.wantToTry.findUnique({
+      where: { userId_venueId: { userId: req.userId!, venueId: req.params.id } },
+    });
+    if (existing) {
+      res.json(existing);
+      return;
+    }
+
+    const wantToTry = await prisma.wantToTry.create({
+      data: {
+        userId: req.userId!,
+        venueId: req.params.id,
+      },
+      include: {
+        user: { select: { id: true, name: true, email: true, createdAt: true } },
+        venue: true,
+      },
+    });
+
+    res.status(201).json(wantToTry);
+  } catch (err) {
+    console.error('Add want-to-try error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// DELETE /venues/:id/want-to-try — remove from want-to-try
+router.delete('/venues/:id/want-to-try', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    await prisma.wantToTry.deleteMany({
+      where: { userId: req.userId!, venueId: req.params.id },
+    });
+    res.json({ message: 'Removed from want-to-try' });
+  } catch (err) {
+    console.error('Remove want-to-try error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /me/want-to-try — list current user's want-to-try venues
+router.get('/me/want-to-try', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const items = await prisma.wantToTry.findMany({
+      where: { userId: req.userId },
+      include: {
+        venue: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(items.map((item) => item.venueId));
+  } catch (err) {
+    console.error('Get want-to-try error:', err);
     res.status(500).json({ message: 'Server error' });
   }
 });

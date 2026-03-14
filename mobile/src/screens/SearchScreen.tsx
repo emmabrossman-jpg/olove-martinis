@@ -8,15 +8,19 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
-import { getVenues, getBestForTags } from '../api/client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getVenues, getBestForTags, getMyWantToTry, addWantToTry, removeWantToTry } from '../api/client';
 import { OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
+import { StripedBackground } from '../components/StripedBackground';
+import { colors, fonts } from '../theme';
 
 export function SearchScreen({ navigation }: any) {
   const [search, setSearch] = useState('');
   const [minRating, setMinRating] = useState<number | undefined>();
   const [bestForFilter, setBestForFilter] = useState<string | undefined>();
+
+  const queryClient = useQueryClient();
 
   const { data: tags } = useQuery({
     queryKey: ['bestForTags'],
@@ -28,143 +32,189 @@ export function SearchScreen({ navigation }: any) {
     queryFn: () => getVenues({ search, minRating, bestFor: bestForFilter }),
   });
 
+  const { data: wantToTryIds = [] } = useQuery({
+    queryKey: ['myWantToTry'],
+    queryFn: getMyWantToTry,
+  });
+
+  const toggleWantToTry = useMutation({
+    mutationFn: async (venueId: string) => {
+      if (wantToTryIds.includes(venueId)) {
+        await removeWantToTry(venueId);
+      } else {
+        await addWantToTry(venueId);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myWantToTry'] });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
+    },
+  });
+
   const ratingOptions = [undefined, 3, 4, 5];
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Search</Text>
-
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Search venues..."
-        placeholderTextColor="#999"
-        value={search}
-        onChangeText={setSearch}
-      />
-
-      {/* Rating filter */}
-      <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>Min Rating</Text>
-        <View style={styles.filterRow}>
-          {ratingOptions.map((r) => (
-            <TouchableOpacity
-              key={r ?? 'all'}
-              style={[styles.filterChip, minRating === r && styles.filterChipActive]}
-              onPress={() => setMinRating(r)}
-            >
-              <Text style={[styles.filterChipText, minRating === r && styles.filterChipTextActive]}>
-                {r ? `${r}+ 🫒` : 'All'}
-              </Text>
-            </TouchableOpacity>
-          ))}
+    <StripedBackground>
+      <View style={styles.container}>
+        <View style={styles.headerContainer}>
+          <Text style={styles.header}>Discover 🔍</Text>
         </View>
-      </View>
 
-      {/* Best For filter */}
-      <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>Best For</Text>
-        <View style={styles.filterRow}>
-          <TouchableOpacity
-            style={[styles.filterChip, !bestForFilter && styles.filterChipActive]}
-            onPress={() => setBestForFilter(undefined)}
-          >
-            <Text style={[styles.filterChipText, !bestForFilter && styles.filterChipTextActive]}>
-              All
-            </Text>
-          </TouchableOpacity>
-          {(tags || []).map((tag) => (
-            <TouchableOpacity
-              key={tag.id}
-              style={[styles.filterChip, bestForFilter === tag.id && styles.filterChipActive]}
-              onPress={() => setBestForFilter(bestForFilter === tag.id ? undefined : tag.id)}
-            >
-              <Text
-                style={[
-                  styles.filterChipText,
-                  bestForFilter === tag.id && styles.filterChipTextActive,
-                ]}
-              >
-                {tag.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      {isLoading ? (
-        <ActivityIndicator style={{ marginTop: 32 }} color="#2d5016" />
-      ) : (
-        <FlatList
-          data={venues || []}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.venueCard}
-              onPress={() => navigation.navigate('VenueDetail', { venueId: item.id })}
-            >
-              <View style={styles.venueHeader}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.venueName}>{item.name}</Text>
-                  <Text style={styles.venueNeighborhood}>{item.neighborhood}</Text>
-                </View>
-                {item.avgVenueRating && (
-                  <OliveRatingDisplay rating={item.avgVenueRating} />
-                )}
-              </View>
-              {item.bestForTags && item.bestForTags.length > 0 && (
-                <View style={styles.tagsRow}>
-                  {item.bestForTags.slice(0, 3).map((tag) => (
-                    <BestForBadge key={tag.id} name={tag.name} />
-                  ))}
-                </View>
-              )}
-            </TouchableOpacity>
-          )}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>No venues found</Text>
-            </View>
-          }
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search venues..."
+          placeholderTextColor={colors.textMuted}
+          value={search}
+          onChangeText={setSearch}
         />
-      )}
-    </View>
+
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>MINIMUM RATING</Text>
+          <View style={styles.filterRow}>
+            {ratingOptions.map((r) => (
+              <TouchableOpacity
+                key={r ?? 'all'}
+                style={[styles.filterChip, minRating === r && styles.filterChipActive]}
+                onPress={() => setMinRating(r)}
+              >
+                <Text style={[styles.filterChipText, minRating === r && styles.filterChipTextActive]}>
+                  {r ? `${r}+ 🫒` : 'All'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>BEST FOR</Text>
+          <View style={styles.filterRow}>
+            <TouchableOpacity
+              style={[styles.filterChip, !bestForFilter && styles.filterChipActive]}
+              onPress={() => setBestForFilter(undefined)}
+            >
+              <Text style={[styles.filterChipText, !bestForFilter && styles.filterChipTextActive]}>
+                All
+              </Text>
+            </TouchableOpacity>
+            {(tags || []).map((tag) => (
+              <TouchableOpacity
+                key={tag.id}
+                style={[styles.filterChip, bestForFilter === tag.id && styles.filterChipActive]}
+                onPress={() => setBestForFilter(bestForFilter === tag.id ? undefined : tag.id)}
+              >
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    bestForFilter === tag.id && styles.filterChipTextActive,
+                  ]}
+                >
+                  {tag.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {isLoading ? (
+          <ActivityIndicator style={{ marginTop: 32 }} color={colors.olive} />
+        ) : (
+          <FlatList
+            data={venues || []}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => {
+              const isWanted = wantToTryIds.includes(item.id);
+              return (
+                <TouchableOpacity
+                  style={styles.venueCard}
+                  onPress={() => navigation.navigate('VenueDetail', { venueId: item.id })}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.venueHeader}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.venueName}>{item.name}</Text>
+                      <Text style={styles.venueNeighborhood}>📍 {item.neighborhood}</Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => toggleWantToTry.mutate(item.id)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                      <Text style={{ fontSize: 22 }}>{isWanted ? '📌' : '📍'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <View style={styles.venueStats}>
+                    {item.avgVenueRating != null && (
+                      <OliveRatingDisplay rating={item.avgVenueRating} size={16} />
+                    )}
+                    {item.ratingCount != null && item.ratingCount > 0 && (
+                      <Text style={styles.ratingCount}>
+                        {item.ratingCount} {item.ratingCount === 1 ? 'rating' : 'ratings'}
+                      </Text>
+                    )}
+                  </View>
+                  {item.bestForTags && item.bestForTags.length > 0 && (
+                    <View style={styles.tagsRow}>
+                      {item.bestForTags.slice(0, 3).map((tag) => (
+                        <BestForBadge key={tag.id} name={tag.name} />
+                      ))}
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            }}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>No venues found</Text>
+              </View>
+            }
+          />
+        )}
+      </View>
+    </StripedBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fafaf5',
   },
-  header: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2d5016',
-    paddingHorizontal: 16,
+  headerContainer: {
+    paddingHorizontal: 20,
     paddingTop: 60,
     paddingBottom: 12,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderBottomWidth: 2,
+    borderBottomColor: colors.sage,
+  },
+  header: {
+    fontSize: 28,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    letterSpacing: 1,
   },
   searchInput: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 2,
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    fontSize: 16,
+    fontSize: 15,
+    fontFamily: fonts.body,
     marginHorizontal: 16,
+    marginTop: 16,
     marginBottom: 12,
-    color: '#333',
+    color: colors.textDark,
   },
   filterSection: {
     paddingHorizontal: 16,
     marginBottom: 8,
   },
   filterLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#666',
+    fontSize: 10,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.textMuted,
     marginBottom: 6,
+    letterSpacing: 1.5,
   },
   filterRow: {
     flexDirection: 'row',
@@ -172,34 +222,35 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   filterChip: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
   filterChipActive: {
-    backgroundColor: '#2d5016',
-    borderColor: '#2d5016',
+    backgroundColor: colors.olive,
+    borderColor: colors.olive,
   },
   filterChipText: {
-    fontSize: 13,
-    color: '#555',
+    fontSize: 12,
+    color: colors.textMedium,
+    fontFamily: fonts.bodyMedium,
   },
   filterChipTextActive: {
-    color: '#fff',
+    color: colors.white,
   },
   list: {
     padding: 16,
   },
   venueCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 16,
     padding: 16,
     marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#eee',
+    borderWidth: 2,
+    borderColor: colors.border,
   },
   venueHeader: {
     flexDirection: 'row',
@@ -207,19 +258,31 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   venueName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2d5016',
+    fontSize: 17,
+    fontFamily: fonts.heading,
+    color: colors.olive,
   },
   venueNeighborhood: {
-    fontSize: 13,
-    color: '#888',
-    marginTop: 2,
+    fontSize: 12,
+    color: colors.textLight,
+    fontFamily: fonts.body,
+    marginTop: 3,
+  },
+  venueStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 8,
+  },
+  ratingCount: {
+    fontSize: 12,
+    color: colors.textMuted,
+    fontFamily: fonts.body,
   },
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: 8,
+    marginTop: 10,
   },
   empty: {
     alignItems: 'center',
@@ -227,6 +290,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
+    color: colors.textMuted,
+    fontFamily: fonts.body,
   },
 });

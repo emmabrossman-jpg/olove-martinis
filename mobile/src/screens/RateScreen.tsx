@@ -19,12 +19,13 @@ import {
   createVenue,
 } from '../api/client';
 import { OliveRating } from '../components/OliveRating';
+import { StripedBackground } from '../components/StripedBackground';
 import { Venue } from '../types';
+import { colors, fonts } from '../theme';
 
 export function RateScreen({ navigation }: any) {
   const queryClient = useQueryClient();
 
-  // Form state
   const [ratingType, setRatingType] = useState<'martini' | 'venue'>('martini');
   const [selectedVenue, setSelectedVenue] = useState<Venue | null>(null);
   const [venueSearch, setVenueSearch] = useState('');
@@ -34,7 +35,6 @@ export function RateScreen({ navigation }: any) {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [reviewText, setReviewText] = useState('');
 
-  // Adding a new venue
   const [addingVenue, setAddingVenue] = useState(false);
   const [newVenueName, setNewVenueName] = useState('');
   const [newVenueAddress, setNewVenueAddress] = useState('');
@@ -76,8 +76,7 @@ export function RateScreen({ navigation }: any) {
       queryClient.invalidateQueries({ queryKey: ['feed'] });
       queryClient.invalidateQueries({ queryKey: ['venues'] });
       queryClient.invalidateQueries({ queryKey: ['myRatings'] });
-      Alert.alert('Rating submitted!', 'Your rating has been saved.');
-      // Reset form
+      Alert.alert('🫒 Cheers!', 'Your rating has been saved.');
       setSelectedVenue(null);
       setShowVenueSearch(true);
       setVenueSearch('');
@@ -122,379 +121,216 @@ export function RateScreen({ navigation }: any) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.header}>New Rating</Text>
+    <StripedBackground>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <Text style={styles.header}>Rate a Martini 🍸</Text>
 
-        {/* Venue Selection */}
-        {showVenueSearch ? (
-          <View>
-            <Text style={styles.label}>Venue</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Search for a venue..."
-              placeholderTextColor="#999"
-              value={venueSearch}
-              onChangeText={setVenueSearch}
-            />
-            {venues && venues.length > 0 && (
-              <View style={styles.venueList}>
-                {venues.slice(0, 5).map((v) => (
+          {showVenueSearch ? (
+            <View>
+              <Text style={styles.label}>Where did you go?</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Search for a venue..."
+                placeholderTextColor={colors.textMuted}
+                value={venueSearch}
+                onChangeText={setVenueSearch}
+              />
+              {venues && venues.length > 0 && (
+                <View style={styles.venueList}>
+                  {venues.slice(0, 5).map((v) => (
+                    <TouchableOpacity
+                      key={v.id}
+                      style={styles.venueOption}
+                      onPress={() => {
+                        setSelectedVenue(v);
+                        setShowVenueSearch(false);
+                        setVenueSearch('');
+                      }}
+                    >
+                      <Text style={styles.venueOptionName}>{v.name}</Text>
+                      <Text style={styles.venueOptionNeighborhood}>📍 {v.neighborhood}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+              <TouchableOpacity style={styles.addVenueBtn} onPress={() => setAddingVenue(true)}>
+                <Text style={styles.addVenueBtnText}>+ Add a new spot</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.selectedVenue}>
+              <Text style={styles.selectedVenueName}>📍 {selectedVenue?.name}</Text>
+              <TouchableOpacity onPress={() => { setSelectedVenue(null); setShowVenueSearch(true); }}>
+                <Text style={styles.changeText}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {addingVenue && (
+            <View style={styles.addVenueForm}>
+              <Text style={styles.label}>Add a new spot</Text>
+              <TextInput style={styles.input} placeholder="Venue name" placeholderTextColor={colors.textMuted} value={newVenueName} onChangeText={setNewVenueName} />
+              <TextInput style={styles.input} placeholder="Address" placeholderTextColor={colors.textMuted} value={newVenueAddress} onChangeText={setNewVenueAddress} />
+              <TextInput style={styles.input} placeholder="Neighborhood" placeholderTextColor={colors.textMuted} value={newVenueNeighborhood} onChangeText={setNewVenueNeighborhood} />
+              <TextInput style={styles.input} placeholder="Resy URL (optional)" placeholderTextColor={colors.textMuted} value={newVenueResyUrl} onChangeText={setNewVenueResyUrl} autoCapitalize="none" />
+              <View style={styles.addVenueActions}>
+                <TouchableOpacity onPress={() => setAddingVenue(false)}>
+                  <Text style={styles.cancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.smallButton} onPress={handleAddVenue}>
+                  <Text style={styles.smallButtonText}>Add Venue</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
+          <Text style={styles.label}>What are you rating?</Text>
+          <View style={styles.toggleRow}>
+            <TouchableOpacity
+              style={[styles.toggleBtn, ratingType === 'martini' && styles.toggleBtnActive]}
+              onPress={() => setRatingType('martini')}
+            >
+              <Text style={[styles.toggleText, ratingType === 'martini' && styles.toggleTextActive]}>
+                🍸 A Martini
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.toggleBtn, ratingType === 'venue' && styles.toggleBtnActive]}
+              onPress={() => setRatingType('venue')}
+            >
+              <Text style={[styles.toggleText, ratingType === 'venue' && styles.toggleTextActive]}>
+                🏠 The Venue
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {ratingType === 'martini' && (
+            <>
+              <Text style={styles.label}>What's it called?</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g., Classic Dry, Dirty w/ Blue Cheese"
+                placeholderTextColor={colors.textMuted}
+                value={martiniName}
+                onChangeText={setMartiniName}
+              />
+            </>
+          )}
+
+          <Text style={styles.label}>How many olives?</Text>
+          <View style={styles.ratingContainer}>
+            <OliveRating rating={oliveRating} size={40} interactive onRate={setOliveRating} />
+          </View>
+
+          {ratingType === 'venue' && (
+            <>
+              <Text style={styles.label}>Best for...</Text>
+              <View style={styles.tagsContainer}>
+                {(tags || []).map((tag) => (
                   <TouchableOpacity
-                    key={v.id}
-                    style={styles.venueOption}
-                    onPress={() => {
-                      setSelectedVenue(v);
-                      setShowVenueSearch(false);
-                      setVenueSearch('');
-                    }}
+                    key={tag.id}
+                    style={[styles.tagChip, selectedTagIds.includes(tag.id) && styles.tagChipActive]}
+                    onPress={() => toggleTag(tag.id)}
                   >
-                    <Text style={styles.venueOptionName}>{v.name}</Text>
-                    <Text style={styles.venueOptionNeighborhood}>{v.neighborhood}</Text>
+                    <Text style={[styles.tagChipText, selectedTagIds.includes(tag.id) && styles.tagChipTextActive]}>
+                      {tag.name}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
-            )}
-            <TouchableOpacity style={styles.addVenueBtn} onPress={() => setAddingVenue(true)}>
-              <Text style={styles.addVenueBtnText}>+ Add New Venue</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.selectedVenue}>
-            <Text style={styles.selectedVenueName}>{selectedVenue?.name}</Text>
-            <TouchableOpacity
-              onPress={() => {
-                setSelectedVenue(null);
-                setShowVenueSearch(true);
-              }}
-            >
-              <Text style={styles.changeText}>Change</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+            </>
+          )}
 
-        {/* Add New Venue Modal */}
-        {addingVenue && (
-          <View style={styles.addVenueForm}>
-            <Text style={styles.label}>New Venue</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Venue name"
-              placeholderTextColor="#999"
-              value={newVenueName}
-              onChangeText={setNewVenueName}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Address"
-              placeholderTextColor="#999"
-              value={newVenueAddress}
-              onChangeText={setNewVenueAddress}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Neighborhood (e.g., West Village)"
-              placeholderTextColor="#999"
-              value={newVenueNeighborhood}
-              onChangeText={setNewVenueNeighborhood}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Resy URL (optional)"
-              placeholderTextColor="#999"
-              value={newVenueResyUrl}
-              onChangeText={setNewVenueResyUrl}
-              autoCapitalize="none"
-            />
-            <View style={styles.addVenueActions}>
-              <TouchableOpacity onPress={() => setAddingVenue(false)}>
-                <Text style={styles.cancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.smallButton} onPress={handleAddVenue}>
-                <Text style={styles.smallButtonText}>Add Venue</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
+          <Text style={styles.label}>Any thoughts? (optional)</Text>
+          <TextInput
+            style={[styles.input, styles.textArea]}
+            placeholder="How was it?"
+            placeholderTextColor={colors.textMuted}
+            value={reviewText}
+            onChangeText={setReviewText}
+            multiline
+            numberOfLines={3}
+          />
 
-        {/* Rating Type Toggle */}
-        <Text style={styles.label}>What are you rating?</Text>
-        <View style={styles.toggleRow}>
           <TouchableOpacity
-            style={[styles.toggleBtn, ratingType === 'martini' && styles.toggleBtnActive]}
-            onPress={() => setRatingType('martini')}
+            style={[styles.submitBtn, submitMutation.isPending && styles.submitBtnDisabled]}
+            onPress={() => submitMutation.mutate()}
+            disabled={submitMutation.isPending}
           >
-            <Text
-              style={[styles.toggleText, ratingType === 'martini' && styles.toggleTextActive]}
-            >
-              A Specific Martini
+            <Text style={styles.submitBtnText}>
+              {submitMutation.isPending ? 'Submitting...' : 'Submit Rating 🫒'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toggleBtn, ratingType === 'venue' && styles.toggleBtnActive]}
-            onPress={() => setRatingType('venue')}
-          >
-            <Text style={[styles.toggleText, ratingType === 'venue' && styles.toggleTextActive]}>
-              The Venue Overall
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Martini Name (if martini rating) */}
-        {ratingType === 'martini' && (
-          <>
-            <Text style={styles.label}>Martini Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g., Classic Dry, Dirty w/ Blue Cheese"
-              placeholderTextColor="#999"
-              value={martiniName}
-              onChangeText={setMartiniName}
-            />
-          </>
-        )}
-
-        {/* Olive Rating */}
-        <Text style={styles.label}>Rating</Text>
-        <View style={styles.ratingContainer}>
-          <OliveRating rating={oliveRating} size={36} interactive onRate={setOliveRating} />
-        </View>
-
-        {/* Best For Tags (if venue rating) */}
-        {ratingType === 'venue' && (
-          <>
-            <Text style={styles.label}>Best For</Text>
-            <View style={styles.tagsContainer}>
-              {(tags || []).map((tag) => (
-                <TouchableOpacity
-                  key={tag.id}
-                  style={[
-                    styles.tagChip,
-                    selectedTagIds.includes(tag.id) && styles.tagChipActive,
-                  ]}
-                  onPress={() => toggleTag(tag.id)}
-                >
-                  <Text
-                    style={[
-                      styles.tagChipText,
-                      selectedTagIds.includes(tag.id) && styles.tagChipTextActive,
-                    ]}
-                  >
-                    {tag.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        )}
-
-        {/* Review */}
-        <Text style={styles.label}>Review (optional)</Text>
-        <TextInput
-          style={[styles.input, styles.textArea]}
-          placeholder="How was it?"
-          placeholderTextColor="#999"
-          value={reviewText}
-          onChangeText={setReviewText}
-          multiline
-          numberOfLines={3}
-        />
-
-        {/* Submit */}
-        <TouchableOpacity
-          style={[styles.submitBtn, submitMutation.isPending && styles.submitBtnDisabled]}
-          onPress={() => submitMutation.mutate()}
-          disabled={submitMutation.isPending}
-        >
-          <Text style={styles.submitBtnText}>
-            {submitMutation.isPending ? 'Submitting...' : 'Submit Rating'}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </StripedBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fafaf5',
-  },
-  scroll: {
-    padding: 16,
-    paddingTop: 60,
-    paddingBottom: 40,
-  },
+  container: { flex: 1 },
+  scroll: { padding: 20, paddingTop: 60, paddingBottom: 40 },
   header: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2d5016',
+    fontSize: 28,
+    fontFamily: fonts.heading,
+    color: colors.olive,
     marginBottom: 20,
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#555',
+    fontFamily: fonts.bodySemiBold,
+    color: colors.fern,
     marginBottom: 6,
     marginTop: 16,
   },
   input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 2,
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    fontSize: 16,
-    color: '#333',
+    fontSize: 15,
+    fontFamily: fonts.body,
+    color: colors.textDark,
+    marginBottom: 8,
   },
-  textArea: {
-    height: 80,
-    textAlignVertical: 'top',
-  },
+  textArea: { height: 80, textAlignVertical: 'top' },
   venueList: {
-    backgroundColor: '#fff',
+    backgroundColor: 'rgba(255,255,255,0.95)',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#ddd',
+    borderWidth: 2,
+    borderColor: colors.border,
     marginTop: 4,
   },
-  venueOption: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  venueOptionName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#333',
-  },
-  venueOptionNeighborhood: {
-    fontSize: 12,
-    color: '#888',
-    marginTop: 2,
-  },
-  addVenueBtn: {
-    marginTop: 8,
-  },
-  addVenueBtnText: {
-    color: '#2d5016',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  addVenueForm: {
-    backgroundColor: '#f5f5ef',
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 8,
-  },
-  addVenueActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  cancelText: {
-    color: '#999',
-    fontSize: 14,
-  },
-  smallButton: {
-    backgroundColor: '#2d5016',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  smallButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  selectedVenue: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#e8f5e9',
-    padding: 14,
-    borderRadius: 12,
-  },
-  selectedVenueName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2d5016',
-  },
-  changeText: {
-    color: '#2d5016',
-    fontWeight: '500',
-    fontSize: 14,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  toggleBtn: {
-    flex: 1,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    padding: 12,
-    alignItems: 'center',
-  },
-  toggleBtnActive: {
-    backgroundColor: '#2d5016',
-    borderColor: '#2d5016',
-  },
-  toggleText: {
-    fontSize: 14,
-    color: '#555',
-    fontWeight: '500',
-  },
-  toggleTextActive: {
-    color: '#fff',
-  },
-  ratingContainer: {
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  tagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  tagChip: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  tagChipActive: {
-    backgroundColor: '#2d5016',
-    borderColor: '#2d5016',
-  },
-  tagChipText: {
-    fontSize: 13,
-    color: '#555',
-  },
-  tagChipTextActive: {
-    color: '#fff',
-  },
-  submitBtn: {
-    backgroundColor: '#2d5016',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 24,
-  },
-  submitBtnDisabled: {
-    opacity: 0.6,
-  },
-  submitBtnText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
+  venueOption: { padding: 12, borderBottomWidth: 1, borderBottomColor: colors.stripeGreen },
+  venueOptionName: { fontSize: 15, fontFamily: fonts.bodySemiBold, color: colors.olive },
+  venueOptionNeighborhood: { fontSize: 12, color: colors.textLight, fontFamily: fonts.body, marginTop: 2 },
+  addVenueBtn: { marginTop: 8 },
+  addVenueBtnText: { color: colors.fern, fontFamily: fonts.bodySemiBold, fontSize: 14 },
+  addVenueForm: { backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 16, padding: 16, marginTop: 8, borderWidth: 2, borderColor: colors.sage },
+  addVenueActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
+  cancelText: { color: colors.textMuted, fontSize: 14, fontFamily: fonts.body },
+  smallButton: { backgroundColor: colors.olive, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
+  smallButtonText: { color: colors.white, fontFamily: fonts.bodySemiBold, fontSize: 14 },
+  selectedVenue: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.stripeGreen, padding: 14, borderRadius: 12, borderWidth: 2, borderColor: colors.sage },
+  selectedVenueName: { fontSize: 16, fontFamily: fonts.bodySemiBold, color: colors.olive },
+  changeText: { color: colors.fern, fontFamily: fonts.bodyMedium, fontSize: 14 },
+  toggleRow: { flexDirection: 'row', gap: 10 },
+  toggleBtn: { flex: 1, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 2, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
+  toggleBtnActive: { backgroundColor: colors.olive, borderColor: colors.olive },
+  toggleText: { fontSize: 15, color: colors.textMedium, fontFamily: fonts.bodyMedium },
+  toggleTextActive: { color: colors.white },
+  ratingContainer: { alignItems: 'center', paddingVertical: 12, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 16, marginTop: 4 },
+  tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tagChip: { backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 2, borderColor: colors.border, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
+  tagChipActive: { backgroundColor: colors.fern, borderColor: colors.fern },
+  tagChipText: { fontSize: 13, color: colors.textMedium, fontFamily: fonts.bodyMedium },
+  tagChipTextActive: { color: colors.white },
+  submitBtn: { backgroundColor: colors.olive, borderRadius: 14, padding: 18, alignItems: 'center', marginTop: 24 },
+  submitBtnDisabled: { opacity: 0.6 },
+  submitBtnText: { color: colors.white, fontSize: 18, fontFamily: fonts.bodySemiBold },
 });
