@@ -54,6 +54,69 @@ export function SearchScreen({ navigation }: any) {
 
   const ratingOptions = [undefined, 3, 4, 5];
 
+  const listHeader = (
+    <>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search venues..."
+        placeholderTextColor={colors.textMuted}
+        value={search}
+        onChangeText={setSearch}
+      />
+
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>MINIMUM RATING</Text>
+        <View style={styles.filterRow}>
+          {ratingOptions.map((r) => (
+            <TouchableOpacity
+              key={r ?? 'all'}
+              style={[styles.filterChip, minRating === r && styles.filterChipActive]}
+              onPress={() => setMinRating(r)}
+            >
+              <Text style={[styles.filterChipText, minRating === r && styles.filterChipTextActive]}>
+                {r ? `${r}+` : 'All'}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>BEST FOR</Text>
+        <View style={styles.filterRow}>
+          <TouchableOpacity
+            style={[styles.filterChip, !bestForFilter && styles.filterChipActive]}
+            onPress={() => setBestForFilter(undefined)}
+          >
+            <Text style={[styles.filterChipText, !bestForFilter && styles.filterChipTextActive]}>
+              All
+            </Text>
+          </TouchableOpacity>
+          {(tags || []).map((tag) => (
+            <TouchableOpacity
+              key={tag.id}
+              style={[styles.filterChip, bestForFilter === tag.id && styles.filterChipActive]}
+              onPress={() => setBestForFilter(bestForFilter === tag.id ? undefined : tag.id)}
+            >
+              <Text
+                style={[
+                  styles.filterChipText,
+                  bestForFilter === tag.id && styles.filterChipTextActive,
+                ]}
+              >
+                {tag.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {isLoading && (
+        <ActivityIndicator style={{ marginTop: 32 }} color={colors.olive} />
+      )}
+    </>
+  );
+
   return (
     <StripedBackground>
       <View style={styles.container}>
@@ -61,115 +124,60 @@ export function SearchScreen({ navigation }: any) {
           <Text style={styles.header}>Discover</Text>
         </View>
 
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search venues..."
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-        />
-
-        <View style={styles.filterSection}>
-          <Text style={styles.filterLabel}>MINIMUM RATING</Text>
-          <View style={styles.filterRow}>
-            {ratingOptions.map((r) => (
+        <FlatList
+          data={isLoading ? [] : (venues || [])}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={listHeader}
+          renderItem={({ item }) => {
+            const isWanted = wantToTryIds.includes(item.id);
+            return (
               <TouchableOpacity
-                key={r ?? 'all'}
-                style={[styles.filterChip, minRating === r && styles.filterChipActive]}
-                onPress={() => setMinRating(r)}
+                style={styles.venueCard}
+                onPress={() => navigation.navigate('VenueDetail', { venueId: item.id })}
+                activeOpacity={0.7}
               >
-                <Text style={[styles.filterChipText, minRating === r && styles.filterChipTextActive]}>
-                  {r ? `${r}+` : 'All'}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.filterSection}>
-          <Text style={styles.filterLabel}>BEST FOR</Text>
-          <View style={styles.filterRow}>
-            <TouchableOpacity
-              style={[styles.filterChip, !bestForFilter && styles.filterChipActive]}
-              onPress={() => setBestForFilter(undefined)}
-            >
-              <Text style={[styles.filterChipText, !bestForFilter && styles.filterChipTextActive]}>
-                All
-              </Text>
-            </TouchableOpacity>
-            {(tags || []).map((tag) => (
-              <TouchableOpacity
-                key={tag.id}
-                style={[styles.filterChip, bestForFilter === tag.id && styles.filterChipActive]}
-                onPress={() => setBestForFilter(bestForFilter === tag.id ? undefined : tag.id)}
-              >
-                <Text
-                  style={[
-                    styles.filterChipText,
-                    bestForFilter === tag.id && styles.filterChipTextActive,
-                  ]}
-                >
-                  {tag.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {isLoading ? (
-          <ActivityIndicator style={{ marginTop: 32 }} color={colors.olive} />
-        ) : (
-          <FlatList
-            data={venues || []}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => {
-              const isWanted = wantToTryIds.includes(item.id);
-              return (
-                <TouchableOpacity
-                  style={styles.venueCard}
-                  onPress={() => navigation.navigate('VenueDetail', { venueId: item.id })}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.venueHeader}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.venueName}>{item.name}</Text>
-                      <Text style={styles.venueNeighborhood}><Ionicons name="location-sharp" size={12} color={colors.textLight} /> {item.neighborhood}</Text>
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => toggleWantToTry.mutate(item.id)}
-                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    >
-                      <Ionicons name={isWanted ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.fern} />
-                    </TouchableOpacity>
+                <View style={styles.venueHeader}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.venueName}>{item.name}</Text>
+                    <Text style={styles.venueNeighborhood}><Ionicons name="location-sharp" size={12} color={colors.textLight} /> {item.neighborhood}</Text>
                   </View>
-                  <View style={styles.venueStats}>
-                    {item.avgVenueRating != null && (
-                      <OliveRatingDisplay rating={item.avgVenueRating} size={16} />
-                    )}
-                    {item.ratingCount != null && item.ratingCount > 0 && (
-                      <Text style={styles.ratingCount}>
-                        {item.ratingCount} {item.ratingCount === 1 ? 'rating' : 'ratings'}
-                      </Text>
-                    )}
-                  </View>
-                  {item.bestForTags && item.bestForTags.length > 0 && (
-                    <View style={styles.tagsRow}>
-                      {item.bestForTags.slice(0, 3).map((tag) => (
-                        <BestForBadge key={tag.id} name={tag.name} />
-                      ))}
-                    </View>
+                  <TouchableOpacity
+                    onPress={() => toggleWantToTry.mutate(item.id)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Ionicons name={isWanted ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.fern} />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.venueStats}>
+                  {item.avgVenueRating != null && (
+                    <OliveRatingDisplay rating={item.avgVenueRating} size={16} />
                   )}
-                </TouchableOpacity>
-              );
-            }}
-            contentContainerStyle={styles.list}
-            ListEmptyComponent={
+                  {item.ratingCount != null && item.ratingCount > 0 && (
+                    <Text style={styles.ratingCount}>
+                      {item.ratingCount} {item.ratingCount === 1 ? 'rating' : 'ratings'}
+                    </Text>
+                  )}
+                </View>
+                {item.bestForTags && item.bestForTags.length > 0 && (
+                  <View style={styles.tagsRow}>
+                    {item.bestForTags.slice(0, 3).map((tag) => (
+                      <BestForBadge key={tag.id} name={tag.name} />
+                    ))}
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          }}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={
+            !isLoading ? (
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>No venues found</Text>
               </View>
-            }
-          />
-        )}
+            ) : null
+          }
+        />
       </View>
     </StripedBackground>
   );
