@@ -1,0 +1,245 @@
+import { Router, Response } from 'express';
+import { prisma } from '../db';
+import { authenticate, AuthRequest } from '../middleware/auth';
+
+const router = Router();
+
+// POST /venues/:id/martini-ratings
+router.post('/venues/:id/martini-ratings', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const { martiniName, oliveRating, reviewText } = req.body;
+
+    if (!martiniName || !oliveRating) {
+      res.status(400).json({ message: 'Martini name and rating are required' });
+      return;
+    }
+
+    if (oliveRating < 1 || oliveRating > 5) {
+      res.status(400).json({ message: 'Rating must be 1-5' });
+      return;
+    }
+
+    const venue = await prisma.venue.findUnique({ where: { id: req.params.id } });
+    if (!venue) {
+      res.status(404).json({ message: 'Venue not found' });
+      return;
+    }
+
+    const rating = await prisma.martiniRating.create({
+      data: {
+        userId: req.userId!,
+        venueId: req.params.id,
+        martiniName,
+        oliveRating,
+        reviewText: reviewText || null,
+      },
+      include: {
+        user: { select: { id: true, name: true, email: true, createdAt: true } },
+        venue: true,
+      },
+    });
+
+    res.status(201).json(rating);
+  } catch (err) {
+    console.error('Create martini rating error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// POST /venues/:id/venue-ratings
+router.post('/venues/:id/venue-ratings', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const { oliveRating, bestForTagIds, reviewText } = req.body;
+
+    if (!oliveRating) {
+      res.status(400).json({ message: 'Rating is required' });
+      return;
+    }
+
+    if (oliveRating < 1 || oliveRating > 5) {
+      res.status(400).json({ message: 'Rating must be 1-5' });
+      return;
+    }
+
+    const venue = await prisma.venue.findUnique({ where: { id: req.params.id } });
+    if (!venue) {
+      res.status(404).json({ message: 'Venue not found' });
+      return;
+    }
+
+    const rating = await prisma.venueRating.create({
+      data: {
+        userId: req.userId!,
+        venueId: req.params.id,
+        oliveRating,
+        reviewText: reviewText || null,
+        bestForTags: {
+          create: (bestForTagIds || []).map((tagId: string) => ({
+            bestForTagId: tagId,
+          })),
+        },
+      },
+      include: {
+        user: { select: { id: true, name: true, email: true, createdAt: true } },
+        venue: true,
+        bestForTags: { include: { bestForTag: true } },
+      },
+    });
+
+    res.status(201).json(rating);
+  } catch (err) {
+    console.error('Create venue rating error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /feed — group feed, newest first
+router.get('/feed', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = 20;
+    const skip = (page - 1) * limit;
+
+    const [martiniRatings, venueRatings] = await Promise.all([
+      prisma.martiniRating.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true, createdAt: true } },
+          venue: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        skip,
+      }),
+      prisma.venueRating.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true, createdAt: true } },
+          venue: true,
+          bestForTags: { include: { bestForTag: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        skip,
+      }),
+    ]);
+
+    const feed = [
+      ...martiniRatings.map((r) => ({
+        id: r.id,
+        type: 'martini' as const,
+        userId: r.userId,
+        venueId: r.venueId,
+        oliveRating: r.oliveRating,
+        reviewText: r.reviewText,
+        createdAt: r.createdAt.toISOString(),
+        martiniName: r.martiniName,
+        user: r.user,
+        venue: r.venue,
+      })),
+      ...venueRatings.map((r) => ({
+        id: r.id,
+        type: 'venue' as const,
+        userId: r.userId,
+        venueId: r.venueId,
+        oliveRating: r.oliveRating,
+        reviewText: r.reviewText,
+        createdAt: r.createdAt.toISOString(),
+        bestForTags: r.bestForTags.map((bt) => bt.bestForTag),
+        user: r.user,
+        venue: r.venue,
+      })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    res.json(feed.slice(0, limit));
+  } catch (err) {
+    console.error('Feed error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /me — current user
+router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId },
+      select: { id: true, name: true, email: true, createdAt: true },
+    });
+    if (!user) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+    res.json(user);
+  } catch (err) {
+    console.error('Get me error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /me/ratings — current user's rating history
+router.get('/me/ratings', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const [martiniRatings, venueRatings] = await Promise.all([
+      prisma.martiniRating.findMany({
+        where: { userId: req.userId },
+        include: {
+          user: { select: { id: true, name: true, email: true, createdAt: true } },
+          venue: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.venueRating.findMany({
+        where: { userId: req.userId },
+        include: {
+          user: { select: { id: true, name: true, email: true, createdAt: true } },
+          venue: true,
+          bestForTags: { include: { bestForTag: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const ratings = [
+      ...martiniRatings.map((r) => ({
+        id: r.id,
+        type: 'martini' as const,
+        userId: r.userId,
+        venueId: r.venueId,
+        oliveRating: r.oliveRating,
+        reviewText: r.reviewText,
+        createdAt: r.createdAt.toISOString(),
+        martiniName: r.martiniName,
+        user: r.user,
+        venue: r.venue,
+      })),
+      ...venueRatings.map((r) => ({
+        id: r.id,
+        type: 'venue' as const,
+        userId: r.userId,
+        venueId: r.venueId,
+        oliveRating: r.oliveRating,
+        reviewText: r.reviewText,
+        createdAt: r.createdAt.toISOString(),
+        bestForTags: r.bestForTags.map((bt) => bt.bestForTag),
+        user: r.user,
+        venue: r.venue,
+      })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    res.json(ratings);
+  } catch (err) {
+    console.error('My ratings error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /best-for-tags — list all tags
+router.get('/best-for-tags', authenticate, async (_req: AuthRequest, res: Response) => {
+  try {
+    const tags = await prisma.bestForTag.findMany({ orderBy: { name: 'asc' } });
+    res.json(tags);
+  } catch (err) {
+    console.error('Tags error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+export default router;

@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String           @id @default(uuid())
+  name           String
+  email          String           @unique
+  password       String
+  inviteCodeUsed String?
+  createdAt      DateTime         @default(now())
+  martiniRatings MartiniRating[]
+  venueRatings   VenueRating[]
+  addedVenues    Venue[]
+  createdInvites InviteCode[]     @relation("CreatedInvites")
+  usedInvite     InviteCode?      @relation("UsedInvite")
+}
+
+model Venue {
+  id               String           @id @default(uuid())
+  name             String
+  address          String           @default("")
+  neighborhood     String           @default("")
+  resyUrl          String?
+  createdAt        DateTime         @default(now())
+  addedById        String
+  addedBy          User             @relation(fields: [addedById], references: [id])
+  martiniRatings   MartiniRating[]
+  venueRatings     VenueRating[]
+}
+
+model MartiniRating {
+  id          String   @id @default(uuid())
+  userId      String
+  venueId     String
+  martiniName String
+  oliveRating Int
+  reviewText  String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  venue       Venue    @relation(fields: [venueId], references: [id])
+}
+
+model VenueRating {
+  id          String                @id @default(uuid())
+  userId      String
+  venueId     String
+  oliveRating Int
+  reviewText  String?
+  createdAt   DateTime              @default(now())
+  user        User                  @relation(fields: [userId], references: [id])
+  venue       Venue                 @relation(fields: [venueId], references: [id])
+  bestForTags VenueRatingBestFor[]
+}
+
+model BestForTag {
+  id           String                @id @default(uuid())
+  name         String                @unique
+  venueRatings VenueRatingBestFor[]
+}
+
+model VenueRatingBestFor {
+  id             String      @id @default(uuid())
+  venueRatingId  String
+  bestForTagId   String
+  venueRating    VenueRating @relation(fields: [venueRatingId], references: [id])
+  bestForTag     BestForTag  @relation(fields: [bestForTagId], references: [id])
+
+  @@unique([venueRatingId, bestForTagId])
+}
+
+model InviteCode {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  createdById String
+  usedById    String?   @unique
+  createdAt   DateTime  @default(now())
+  usedAt      DateTime?
+  createdBy   User      @relation("CreatedInvites", fields: [createdById], references: [id])
+  usedBy      User?     @relation("UsedInvite", fields: [usedById], references: [id])
+}
