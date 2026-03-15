@@ -28,6 +28,7 @@ model Venue {
   address          String           @default("")
   neighborhood     String           @default("")
   resyUrl          String?
+  note             String?
   latitude         Float?
   longitude        Float?
   createdAt        DateTime         @default(now())

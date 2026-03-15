@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
-import { geocodeAddress } from '../utils/geocode';
+import { searchPlace } from '../utils/google-places';
 
 const router = Router();
 
@@ -58,6 +58,7 @@ router.get('/', authenticate, async (req: AuthRequest, res: Response) => {
         address: v.address,
         neighborhood: v.neighborhood,
         resyUrl: v.resyUrl,
+        note: v.note,
         latitude: v.latitude,
         longitude: v.longitude,
         avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,
@@ -140,6 +141,7 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
       address: venue.address,
       neighborhood: venue.neighborhood,
       resyUrl: venue.resyUrl,
+      note: venue.note,
       latitude: venue.latitude,
       longitude: venue.longitude,
       avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,
@@ -160,29 +162,34 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
 // POST /venues — add a new venue
 router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
   try {
-    const { name, address, neighborhood, resyUrl } = req.body;
+    const { name, address, neighborhood, resyUrl, note } = req.body;
 
     if (!name) {
       res.status(400).json({ message: 'Venue name is required' });
       return;
     }
 
+    // Use Google Places to enrich venue data
+    let finalAddress = address || '';
+    let finalNeighborhood = neighborhood || '';
     let latitude: number | null = null;
     let longitude: number | null = null;
-    if (address) {
-      const coords = await geocodeAddress(address);
-      if (coords) {
-        latitude = coords.latitude;
-        longitude = coords.longitude;
-      }
+
+    const place = await searchPlace(`${name} ${neighborhood || ''} NYC`);
+    if (place) {
+      if (!finalAddress) finalAddress = place.address;
+      if (!finalNeighborhood && place.neighborhood) finalNeighborhood = place.neighborhood;
+      latitude = place.latitude;
+      longitude = place.longitude;
     }
 
     const venue = await prisma.venue.create({
       data: {
         name,
-        address: address || '',
-        neighborhood: neighborhood || '',
+        address: finalAddress,
+        neighborhood: finalNeighborhood,
         resyUrl: resyUrl || null,
+        note: note || null,
         latitude,
         longitude,
         addedById: req.userId!,
