@@ -170,7 +170,7 @@ export interface WantToTryItem {
 }
 
 export async function getMyWantToTryDetailed(): Promise<WantToTryItem[]> {
-  return request<WantToTryItem[]>('/me/want-to-try?detail=true');
+  return request<WantToTryItem[]>('/me/want-to-try-venues');
 }
 
 // ── Best For Tags ──

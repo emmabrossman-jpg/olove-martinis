@@ -81,7 +81,7 @@ export function ProfileScreen({ navigation }: any) {
 
     // Want to try item
     const wttItem = item as WantToTryItem;
-    if (!wttItem?.venue) return null;
+    const venue = wttItem?.venue;
     return (
       <TouchableOpacity
         style={styles.wantToTryCard}
@@ -90,10 +90,10 @@ export function ProfileScreen({ navigation }: any) {
       >
         <View style={styles.wttRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.venueName}>{wttItem.venue.name}</Text>
-            {wttItem.venue.neighborhood ? (
+            <Text style={styles.venueName}>{venue?.name || 'Unknown venue'}</Text>
+            {venue?.neighborhood ? (
               <Text style={styles.wttNeighborhood}>
-                <Ionicons name="location-sharp" size={12} color={colors.textLight} /> {wttItem.venue.neighborhood}
+                <Ionicons name="location-sharp" size={12} color={colors.textLight} /> {venue.neighborhood}
               </Text>
             ) : null}
           </View>

@@ -324,24 +324,33 @@ router.get('/me/want-to-try', authenticate, async (req: AuthRequest, res: Respon
   try {
     const items = await prisma.wantToTry.findMany({
       where: { userId: req.userId },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(items.map((item) => item.venueId));
+  } catch (err) {
+    console.error('Get want-to-try error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /me/want-to-try-venues — list with full venue details
+router.get('/me/want-to-try-venues', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const items = await prisma.wantToTry.findMany({
+      where: { userId: req.userId },
       include: {
         venue: true,
       },
       orderBy: { createdAt: 'desc' },
     });
-    // If ?detail=true, return full venue objects
-    if (req.query.detail === 'true') {
-      res.json(items.map((item) => ({
-        id: item.id,
-        venueId: item.venueId,
-        createdAt: item.createdAt.toISOString(),
-        venue: item.venue,
-      })));
-    } else {
-      res.json(items.map((item) => item.venueId));
-    }
+    res.json(items.map((item) => ({
+      id: item.id,
+      venueId: item.venueId,
+      createdAt: item.createdAt.toISOString(),
+      venue: item.venue,
+    })));
   } catch (err) {
-    console.error('Get want-to-try error:', err);
+    console.error('Get want-to-try venues error:', err);
     res.status(500).json({ message: 'Server error' });
   }
 });
