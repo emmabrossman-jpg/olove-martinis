@@ -137,29 +137,31 @@ export function VenueDetailScreen({ route }: any) {
           <Text style={styles.summary}>{venue.note}</Text>
         ) : null}
 
-        {(venue.avgVenueRating != null || venue.avgMartiniRating != null) && (
-          <View style={styles.ratingsCard}>
-            <View style={styles.ratingsRow}>
-              {venue.avgVenueRating != null && (
-                <View style={styles.ratingBox}>
-                  <Text style={styles.ratingLabel}>VENUE</Text>
-                  <OliveRatingDisplay rating={venue.avgVenueRating} size={22} />
-                </View>
-              )}
-              {venue.avgMartiniRating != null && (
-                <View style={styles.ratingBox}>
-                  <Text style={styles.ratingLabel}>MARTINIS</Text>
-                  <OliveRatingDisplay rating={venue.avgMartiniRating} size={22} />
-                </View>
-              )}
-            </View>
-            {venue.raterCount != null && venue.raterCount > 0 && (
+        <View style={styles.ratingsCard}>
+          {venue.avgVenueRating != null || venue.avgMartiniRating != null ? (
+            <>
+              <View style={styles.ratingsRow}>
+                {venue.avgVenueRating != null && (
+                  <View style={styles.ratingBox}>
+                    <Text style={styles.ratingLabel}>VENUE</Text>
+                    <OliveRatingDisplay rating={venue.avgVenueRating} size={22} />
+                  </View>
+                )}
+                {venue.avgMartiniRating != null && (
+                  <View style={styles.ratingBox}>
+                    <Text style={styles.ratingLabel}>MARTINIS</Text>
+                    <OliveRatingDisplay rating={venue.avgMartiniRating} size={22} />
+                  </View>
+                )}
+              </View>
               <Text style={styles.ratingCountText}>
-                {venue.raterCount} {venue.raterCount === 1 ? 'person has' : 'people have'} rated this
+                {venue.raterCount || 0} {(venue.raterCount || 0) === 1 ? 'person has' : 'people have'} rated this
               </Text>
-            )}
-          </View>
-        )}
+            </>
+          ) : (
+            <Text style={styles.notRatedText}>Not rated yet</Text>
+          )}
+        </View>
 
         {venue.bestForTags && venue.bestForTags.length > 0 && (
           <View style={styles.section}>
@@ -318,6 +320,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: 'center',
     marginTop: 10,
+  },
+  notRatedText: {
+    fontSize: 15,
+    fontFamily: fonts.bodyMedium,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   section: {
     marginTop: 24,
