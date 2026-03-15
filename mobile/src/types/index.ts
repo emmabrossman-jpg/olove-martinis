@@ -19,6 +19,8 @@ export interface Venue {
   avgVenueRating: number | null;
   avgMartiniRating: number | null;
   ratingCount?: number;
+  raterCount?: number;
+  googleSummary?: string | null;
   createdAt: string;
   addedBy: string;
   bestForTags?: BestForTagCount[];

@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
-import { searchPlace } from '../utils/google-places';
+import { searchPlace, getPlaceSummary } from '../utils/google-places';
 
 const router = Router();
 
@@ -135,6 +135,18 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
       });
     });
 
+    // Count unique raters
+    const raterIds = new Set<string>();
+    venue.venueRatings.forEach((r) => raterIds.add(r.userId));
+    venue.martiniRatings.forEach((r) => raterIds.add(r.userId));
+
+    // Get Google Places editorial summary (non-blocking)
+    let googleSummary: string | null = null;
+    try {
+      const details = await getPlaceSummary(`${venue.name} ${venue.neighborhood} NYC`);
+      googleSummary = details?.editorialSummary || null;
+    } catch {}
+
     res.json({
       id: venue.id,
       name: venue.name,
@@ -147,6 +159,8 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
       avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,
       avgMartiniRating: martiniAvg ? Math.round(martiniAvg * 10) / 10 : null,
       ratingCount: venue.venueRatings.length + venue.martiniRatings.length,
+      raterCount: raterIds.size,
+      googleSummary,
       createdAt: venue.createdAt,
       addedBy: venue.addedById,
       bestForTags: Object.values(tagCounts).sort((a, b) => b.count - a.count),

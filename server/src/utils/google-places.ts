@@ -11,6 +11,10 @@ interface PlaceResult {
   longitude: number;
 }
 
+interface PlaceDetails {
+  editorialSummary: string | null;
+}
+
 /**
  * Search for a place by text query (e.g. "Bernie's Greenpoint Brooklyn")
  * using the Google Places API (New) Text Search endpoint.
@@ -62,6 +66,43 @@ export async function searchPlace(query: string): Promise<PlaceResult | null> {
     };
   } catch (err) {
     console.error('Google Places search failed for:', query, err);
+    return null;
+  }
+}
+
+/**
+ * Get editorial summary for a place by searching for it.
+ */
+export async function getPlaceSummary(query: string): Promise<PlaceDetails | null> {
+  if (!API_KEY) return null;
+
+  try {
+    const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': API_KEY,
+        'X-Goog-FieldMask': 'places.editorialSummary',
+      },
+      body: JSON.stringify({
+        textQuery: query,
+        locationBias: {
+          circle: {
+            center: { latitude: 40.7128, longitude: -74.006 },
+            radius: 30000,
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data.places || data.places.length === 0) return null;
+
+    return {
+      editorialSummary: data.places[0].editorialSummary?.text || null,
+    };
+  } catch {
     return null;
   }
 }

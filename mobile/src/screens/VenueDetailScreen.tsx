@@ -131,6 +131,47 @@ export function VenueDetailScreen({ route }: any) {
         <Text style={styles.neighborhood}><Ionicons name="location-sharp" size={14} color={colors.fern} /> {venue.neighborhood}</Text>
         {venue.address ? <Text style={styles.address}>{venue.address}</Text> : null}
 
+        {venue.googleSummary ? (
+          <Text style={styles.summary}>{venue.googleSummary}</Text>
+        ) : venue.note ? (
+          <Text style={styles.summary}>{venue.note}</Text>
+        ) : null}
+
+        {(venue.avgVenueRating != null || venue.avgMartiniRating != null) && (
+          <View style={styles.ratingsCard}>
+            <View style={styles.ratingsRow}>
+              {venue.avgVenueRating != null && (
+                <View style={styles.ratingBox}>
+                  <Text style={styles.ratingLabel}>VENUE</Text>
+                  <OliveRatingDisplay rating={venue.avgVenueRating} size={22} />
+                </View>
+              )}
+              {venue.avgMartiniRating != null && (
+                <View style={styles.ratingBox}>
+                  <Text style={styles.ratingLabel}>MARTINIS</Text>
+                  <OliveRatingDisplay rating={venue.avgMartiniRating} size={22} />
+                </View>
+              )}
+            </View>
+            {venue.raterCount != null && venue.raterCount > 0 && (
+              <Text style={styles.ratingCountText}>
+                {venue.raterCount} {venue.raterCount === 1 ? 'person has' : 'people have'} rated this
+              </Text>
+            )}
+          </View>
+        )}
+
+        {venue.bestForTags && venue.bestForTags.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Best For</Text>
+            <View style={styles.tagsRow}>
+              {venue.bestForTags.map((tag: any) => (
+                <BestForBadge key={tag.id} name={tag.name} />
+              ))}
+            </View>
+          </View>
+        )}
+
         {venue.latitude != null && venue.longitude != null && (
           <TouchableOpacity
             activeOpacity={0.9}
@@ -168,49 +209,11 @@ export function VenueDetailScreen({ route }: any) {
           </TouchableOpacity>
         )}
 
-        <View style={styles.ratingsCard}>
-          <View style={styles.ratingsRow}>
-            {venue.avgVenueRating != null && (
-              <View style={styles.ratingBox}>
-                <Text style={styles.ratingLabel}>VENUE</Text>
-                <OliveRatingDisplay rating={venue.avgVenueRating} size={22} />
-              </View>
-            )}
-            {venue.avgMartiniRating != null && (
-              <View style={styles.ratingBox}>
-                <Text style={styles.ratingLabel}>MARTINIS</Text>
-                <OliveRatingDisplay rating={venue.avgMartiniRating} size={22} />
-              </View>
-            )}
-          </View>
-          {venue.ratingCount != null && venue.ratingCount > 0 && (
-            <Text style={styles.ratingCountText}>
-              {venue.ratingCount} {venue.ratingCount === 1 ? 'rating' : 'ratings'} total
-            </Text>
-          )}
-        </View>
-
-        {venue.bestForTags && venue.bestForTags.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Best For</Text>
-            <View style={styles.tagsRow}>
-              {venue.bestForTags.map((tag: any) => (
-                <BestForBadge key={tag.id} name={tag.name} />
-              ))}
-            </View>
-          </View>
-        )}
-
         {venue.resyUrl && (
           <TouchableOpacity style={styles.resyButton} onPress={handleBookResy} activeOpacity={0.8}>
             <Text style={styles.resyButtonText}>Book on Resy</Text>
           </TouchableOpacity>
         )}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Ratings</Text>
-          <Text style={styles.placeholder}>Ratings will appear here</Text>
-        </View>
       </ScrollView>
     </StripedBackground>
   );
@@ -267,6 +270,14 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontFamily: fonts.body,
     marginTop: 2,
+  },
+  summary: {
+    fontSize: 14,
+    color: colors.textMedium,
+    fontFamily: fonts.body,
+    fontStyle: 'italic',
+    marginTop: 10,
+    lineHeight: 20,
   },
   miniMapContainer: {
     marginTop: 12,
@@ -332,10 +343,5 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 17,
     fontFamily: fonts.bodySemiBold,
-  },
-  placeholder: {
-    color: colors.textMuted,
-    fontFamily: fonts.body,
-    fontStyle: 'italic',
   },
 });
