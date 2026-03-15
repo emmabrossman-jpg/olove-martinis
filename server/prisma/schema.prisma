@@ -43,7 +43,10 @@ model MartiniRating {
   id          String   @id @default(uuid())
   userId      String
   venueId     String
-  martiniName String
+  martiniName String   @default("")
+  spirit      String?
+  style       String?
+  strength    String?
   oliveRating Int
   reviewText  String?
   createdAt   DateTime @default(now())

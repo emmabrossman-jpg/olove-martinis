@@ -21,6 +21,11 @@ async function main() {
     'Pre-Dinner',
     'People Watching',
     'Special Occasion',
+    // Venue vibe tags
+    'Classic & Classy',
+    'Divey & Fun',
+    'Loud & Lively',
+    'Dance Dance Dance',
   ];
 
   for (const name of tags) {

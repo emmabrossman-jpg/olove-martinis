@@ -65,7 +65,7 @@ export function ProfileScreen({ navigation }: any) {
           activeOpacity={0.7}
         >
           <View style={styles.ratingHeader}>
-            <Text style={styles.venueName}>{rating.venue.name}</Text>
+            <Text style={styles.venueName}>{rating.venue?.name || 'Unknown venue'}</Text>
             {rating.oliveRating != null && <OliveRating rating={rating.oliveRating} size={14} />}
           </View>
           <View style={styles.ratingMeta}>
@@ -81,6 +81,7 @@ export function ProfileScreen({ navigation }: any) {
 
     // Want to try item
     const wttItem = item as WantToTryItem;
+    if (!wttItem?.venue) return null;
     return (
       <TouchableOpacity
         style={styles.wantToTryCard}
@@ -107,7 +108,7 @@ export function ProfileScreen({ navigation }: any) {
       <View style={styles.container}>
         <SectionList
           sections={sections}
-          keyExtractor={(item: any) => item.id}
+          keyExtractor={(item: any, index: number) => `${item.venueId || item.id}-${index}`}
           renderItem={renderItem}
           renderSectionHeader={({ section }) => (
             <Text style={styles.sectionTitle}>{section.title}</Text>

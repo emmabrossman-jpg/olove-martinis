@@ -31,6 +31,9 @@ export interface MartiniRating {
   userId: string;
   venueId: string;
   martiniName: string;
+  spirit: string | null;
+  style: string | null;
+  strength: string | null;
   oliveRating: number;
   reviewText: string | null;
   createdAt: string;
@@ -98,7 +101,10 @@ export interface CreateVenueRequest {
 }
 
 export interface CreateMartiniRatingRequest {
-  martiniName: string;
+  martiniName?: string;
+  spirit?: string;
+  style?: string;
+  strength?: string;
   oliveRating: number;
   reviewText?: string;
 }

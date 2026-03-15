@@ -22,10 +22,10 @@ async function completeWantToTry(userId: string, venueId: string): Promise<boole
 // POST /venues/:id/martini-ratings
 router.post('/venues/:id/martini-ratings', authenticate, async (req: AuthRequest, res: Response) => {
   try {
-    const { martiniName, oliveRating, reviewText } = req.body;
+    const { martiniName, spirit, style, strength, oliveRating, reviewText } = req.body;
 
-    if (!martiniName || !oliveRating) {
-      res.status(400).json({ message: 'Martini name and rating are required' });
+    if (!oliveRating) {
+      res.status(400).json({ message: 'Olive rating is required' });
       return;
     }
 
@@ -44,7 +44,10 @@ router.post('/venues/:id/martini-ratings', authenticate, async (req: AuthRequest
       data: {
         userId: req.userId!,
         venueId: req.params.id,
-        martiniName,
+        martiniName: martiniName || '',
+        spirit: spirit || null,
+        style: style || null,
+        strength: strength || null,
         oliveRating,
         reviewText: reviewText || null,
       },
