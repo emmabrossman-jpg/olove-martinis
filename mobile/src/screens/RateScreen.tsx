@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Animated,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -24,6 +25,86 @@ import { StripedBackground } from '../components/StripedBackground';
 import { Venue } from '../types';
 import { colors, fonts } from '../theme';
 
+interface CelebrationData {
+  venueName: string;
+  oliveRating: number;
+}
+
+function CelebrationOverlay({ data, onDismiss }: { data: CelebrationData; onDismiss: () => void }) {
+  const opacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+
+    const timer = setTimeout(() => {
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => onDismiss());
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <Animated.View style={[celebrationStyles.overlay, { opacity }]}>
+      <View style={celebrationStyles.card}>
+        <Text style={celebrationStyles.emoji}>🎉</Text>
+        <Text style={celebrationStyles.title}>You finally tried it!</Text>
+        <Text style={celebrationStyles.venueName}>{data.venueName}</Text>
+        <View style={celebrationStyles.ratingRow}>
+          <OliveRating rating={data.oliveRating} size={32} />
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+const celebrationStyles = StyleSheet.create({
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 100,
+  },
+  card: {
+    backgroundColor: colors.cream,
+    borderRadius: 24,
+    padding: 36,
+    alignItems: 'center',
+    marginHorizontal: 32,
+    borderWidth: 3,
+    borderColor: colors.sage,
+  },
+  emoji: {
+    fontSize: 56,
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 24,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  venueName: {
+    fontSize: 18,
+    fontFamily: fonts.headingRegular,
+    color: colors.fern,
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  ratingRow: {
+    alignItems: 'center',
+  },
+});
+
 export function RateScreen({ navigation }: any) {
   const queryClient = useQueryClient();
 
@@ -36,6 +117,7 @@ export function RateScreen({ navigation }: any) {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [reviewText, setReviewText] = useState('');
 
+  const [celebration, setCelebration] = useState<CelebrationData | null>(null);
   const [addingVenue, setAddingVenue] = useState(false);
   const [newVenueName, setNewVenueName] = useState('');
   const [newVenueAddress, setNewVenueAddress] = useState('');
@@ -73,11 +155,15 @@ export function RateScreen({ navigation }: any) {
         });
       }
     },
-    onSuccess: () => {
+    onSuccess: (result: any) => {
       queryClient.invalidateQueries({ queryKey: ['feed'] });
       queryClient.invalidateQueries({ queryKey: ['venues'] });
       queryClient.invalidateQueries({ queryKey: ['myRatings'] });
-      Alert.alert('Cheers!', 'Your rating has been saved.');
+      queryClient.invalidateQueries({ queryKey: ['myWantToTry'] });
+
+      const venueName = selectedVenue?.name || '';
+      const rating = oliveRating;
+
       setSelectedVenue(null);
       setShowVenueSearch(true);
       setVenueSearch('');
@@ -85,6 +171,12 @@ export function RateScreen({ navigation }: any) {
       setOliveRating(0);
       setSelectedTagIds([]);
       setReviewText('');
+
+      if (result.completedWantToTry) {
+        setCelebration({ venueName, oliveRating: rating });
+      } else {
+        Alert.alert('Cheers!', 'Your rating has been saved.');
+      }
     },
     onError: (err: any) => {
       Alert.alert('Error', err.message);
@@ -123,6 +215,12 @@ export function RateScreen({ navigation }: any) {
 
   return (
     <StripedBackground>
+      {celebration && (
+        <CelebrationOverlay
+          data={celebration}
+          onDismiss={() => setCelebration(null)}
+        />
+      )}
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

@@ -4,6 +4,21 @@ import { authenticate, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+// Check if a venue was on the user's want-to-try list, and remove it if so.
+// Returns true if it was on the list (i.e. the user "completed" it).
+async function completeWantToTry(userId: string, venueId: string): Promise<boolean> {
+  const wantToTry = await prisma.wantToTry.findUnique({
+    where: { userId_venueId: { userId, venueId } },
+  });
+  if (wantToTry) {
+    await prisma.wantToTry.delete({
+      where: { userId_venueId: { userId, venueId } },
+    });
+    return true;
+  }
+  return false;
+}
+
 // POST /venues/:id/martini-ratings
 router.post('/venues/:id/martini-ratings', authenticate, async (req: AuthRequest, res: Response) => {
   try {
@@ -39,7 +54,9 @@ router.post('/venues/:id/martini-ratings', authenticate, async (req: AuthRequest
       },
     });
 
-    res.status(201).json(rating);
+    const completedWantToTry = await completeWantToTry(req.userId!, req.params.id);
+
+    res.status(201).json({ ...rating, completedWantToTry });
   } catch (err) {
     console.error('Create martini rating error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -86,7 +103,9 @@ router.post('/venues/:id/venue-ratings', authenticate, async (req: AuthRequest, 
       },
     });
 
-    res.status(201).json(rating);
+    const completedWantToTry = await completeWantToTry(req.userId!, req.params.id);
+
+    res.status(201).json({ ...rating, completedWantToTry });
   } catch (err) {
     console.error('Create venue rating error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -297,7 +316,7 @@ router.delete('/venues/:id/want-to-try', authenticate, async (req: AuthRequest, 
   }
 });
 
-// GET /me/want-to-try — list current user's want-to-try venues
+// GET /me/want-to-try — list current user's want-to-try venue IDs
 router.get('/me/want-to-try', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const items = await prisma.wantToTry.findMany({
@@ -307,7 +326,17 @@ router.get('/me/want-to-try', authenticate, async (req: AuthRequest, res: Respon
       },
       orderBy: { createdAt: 'desc' },
     });
-    res.json(items.map((item) => item.venueId));
+    // If ?detail=true, return full venue objects
+    if (req.query.detail === 'true') {
+      res.json(items.map((item) => ({
+        id: item.id,
+        venueId: item.venueId,
+        createdAt: item.createdAt.toISOString(),
+        venue: item.venue,
+      })));
+    } else {
+      res.json(items.map((item) => item.venueId));
+    }
   } catch (err) {
     console.error('Get want-to-try error:', err);
     res.status(500).json({ message: 'Server error' });

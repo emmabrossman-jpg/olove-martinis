@@ -162,6 +162,17 @@ export async function getMyWantToTry(): Promise<string[]> {
   return request<string[]>('/me/want-to-try');
 }
 
+export interface WantToTryItem {
+  id: string;
+  venueId: string;
+  createdAt: string;
+  venue: Venue;
+}
+
+export async function getMyWantToTryDetailed(): Promise<WantToTryItem[]> {
+  return request<WantToTryItem[]>('/me/want-to-try?detail=true');
+}
+
 // ── Best For Tags ──
 
 export async function getBestForTags(): Promise<BestForTag[]> {

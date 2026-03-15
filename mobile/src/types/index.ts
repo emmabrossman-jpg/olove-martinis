@@ -22,6 +22,8 @@ export interface Venue {
   createdAt: string;
   addedBy: string;
   bestForTags?: BestForTagCount[];
+  venueRatings?: VenueRating[];
+  martiniRatings?: MartiniRating[];
 }
 
 export interface MartiniRating {
@@ -32,6 +34,7 @@ export interface MartiniRating {
   oliveRating: number;
   reviewText: string | null;
   createdAt: string;
+  completedWantToTry?: boolean;
   user?: User;
   venue?: Venue;
 }
@@ -43,6 +46,7 @@ export interface VenueRating {
   oliveRating: number;
   reviewText: string | null;
   createdAt: string;
+  completedWantToTry?: boolean;
   bestForTags?: BestForTag[];
   user?: User;
   venue?: Venue;
