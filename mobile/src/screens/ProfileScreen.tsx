@@ -6,7 +6,6 @@ import {
   SectionList,
   TouchableOpacity,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMe, getMyRatings, getMyWantToTryDetailed, updateProfile, WantToTryItem } from '../api/client';
@@ -32,11 +31,17 @@ function EditableField({
   value,
   placeholder,
   onSave,
+  centerText,
+  textStyle,
+  placeholderStyle,
 }: {
   label: string;
   value: string | null;
   placeholder: string;
   onSave: (val: string) => void;
+  centerText?: boolean;
+  textStyle?: any;
+  placeholderStyle?: any;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || '');
@@ -44,10 +49,10 @@ function EditableField({
   if (editing) {
     return (
       <View style={fieldStyles.container}>
-        <Text style={fieldStyles.label}>{label}</Text>
+        {label ? <Text style={fieldStyles.label}>{label}</Text> : null}
         <View style={fieldStyles.editRow}>
           <TextInput
-            style={fieldStyles.input}
+            style={[fieldStyles.input, centerText && { textAlign: 'center' }]}
             value={draft}
             onChangeText={setDraft}
             placeholder={placeholder}
@@ -69,8 +74,11 @@ function EditableField({
 
   return (
     <TouchableOpacity style={fieldStyles.container} onPress={() => { setDraft(value || ''); setEditing(true); }}>
-      <Text style={fieldStyles.label}>{label}</Text>
-      <Text style={value ? fieldStyles.value : fieldStyles.placeholder}>
+      {label ? <Text style={fieldStyles.label}>{label}</Text> : null}
+      <Text style={[
+        value ? (textStyle || fieldStyles.value) : (placeholderStyle || fieldStyles.placeholder),
+        centerText && { textAlign: 'center' },
+      ]}>
         {value || placeholder}
       </Text>
     </TouchableOpacity>
@@ -236,18 +244,25 @@ export function ProfileScreen({ navigation }: any) {
                 <View style={styles.avatarLarge}>
                   <Text style={styles.avatarText}>{profile?.name?.charAt(0).toUpperCase() || '?'}</Text>
                 </View>
-                <Text style={styles.name}>{profile?.name}</Text>
-                {profile?.bio ? (
-                  <Text style={styles.bio}>{profile.bio}</Text>
-                ) : (
-                  <TouchableOpacity onPress={() => {
-                    Alert.prompt('Bio', 'Write a short bio', (text) => {
-                      if (text?.trim()) saveField('bio')(text.trim());
-                    });
-                  }}>
-                    <Text style={styles.addBio}>+ Add a bio</Text>
-                  </TouchableOpacity>
-                )}
+                <EditableField
+                  label=""
+                  value={profile?.name || null}
+                  placeholder="Your name"
+                  onSave={saveField('name')}
+                  centerText
+                  textStyle={styles.name}
+                />
+                <View style={{ marginTop: 4, width: '100%', paddingHorizontal: 20 }}>
+                  <EditableField
+                    label=""
+                    value={profile?.bio || null}
+                    placeholder="+ Add a bio"
+                    onSave={saveField('bio')}
+                    centerText
+                    textStyle={styles.bio}
+                    placeholderStyle={styles.addBio}
+                  />
+                </View>
               </View>
 
               {/* Stats row */}
