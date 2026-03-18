@@ -396,6 +396,71 @@ const bars = [
     resyUrl: 'https://resy.com/cities/ny/tinys',
     note: 'Three-story townhouse. Head upstairs for cocktails. Intimate and charming.',
   },
+
+  // ─── Batch 3 ───
+  {
+    name: "Danny's",
+    address: '46 W 22nd St, New York, NY 10010',
+    neighborhood: 'Flatiron',
+    resyUrl: 'https://resy.com/cities/ny/dannys',
+    note: 'Supper club energy. Live music, great cocktails, late-night scene.',
+  },
+  {
+    name: 'Lobby Bar at The Hotel Chelsea',
+    address: '226 W 23rd St, New York, NY 10011',
+    neighborhood: 'Chelsea',
+    resyUrl: null,
+    note: 'Iconic hotel lobby bar. Literary history dripping off the walls.',
+  },
+  {
+    name: "Cecchi's",
+    address: '105 W 13th St, New York, NY 10011',
+    neighborhood: 'West Village',
+    resyUrl: 'https://resy.com/cities/ny/cecchis',
+    note: 'Italian-American with a gorgeous bar. Martini and pasta is the move.',
+  },
+  {
+    name: 'Hillstone',
+    address: '378 Park Ave S, New York, NY 10010',
+    neighborhood: 'Gramercy',
+    resyUrl: null,
+    note: 'Consistently great. No reservations, worth the wait. Spinach dip + martini.',
+  },
+  {
+    name: 'The Corner Store',
+    address: '475 W Broadway, New York, NY 10012',
+    neighborhood: 'SoHo',
+    resyUrl: null,
+    note: 'Casual neighborhood spot. Good people watching on Broadway.',
+  },
+  {
+    name: 'Gramercy Tavern',
+    address: '42 E 20th St, New York, NY 10003',
+    neighborhood: 'Gramercy',
+    resyUrl: 'https://resy.com/cities/ny/gramercy-tavern',
+    note: 'Danny Meyer classic. Walk-in tavern room is the play. Seasonal perfection.',
+  },
+  {
+    name: 'Pastis',
+    address: '52 Gansevoort St, New York, NY 10014',
+    neighborhood: 'Meatpacking District',
+    resyUrl: 'https://resy.com/cities/ny/pastis',
+    note: 'French brasserie reborn. Iconic Meatpacking spot. Steak frites + martini.',
+  },
+  {
+    name: "Jac's on Bond",
+    address: '26 Bond St, New York, NY 10012',
+    neighborhood: 'NoHo',
+    resyUrl: 'https://resy.com/cities/ny/jacs-on-bond',
+    note: 'Neighborhood gem on Bond Street. Cozy, unpretentious, solid cocktails.',
+  },
+  {
+    name: 'Cafe Cluny',
+    address: '284 W 12th St, New York, NY 10014',
+    neighborhood: 'West Village',
+    resyUrl: 'https://resy.com/cities/ny/cafe-cluny',
+    note: 'Quiet West Village corner. French-American. Great for a relaxed martini.',
+  },
 ];
 
 async function main() {
