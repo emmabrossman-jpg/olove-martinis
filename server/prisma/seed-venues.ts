@@ -498,6 +498,43 @@ const bars = [
     resyUrl: null,
     note: 'Chinese-American cocktail bar in SoHo. Creative twists on classics.',
   },
+
+  // ─── Batch 5 ───
+  {
+    name: 'Saint Tuesday',
+    address: '77 Walker St, New York, NY 10013',
+    neighborhood: 'Tribeca',
+    resyUrl: null,
+    note: 'Underground speakeasy below Walker Street. Dimly lit, excellent cocktails.',
+  },
+  {
+    name: 'Bar Bonobo',
+    address: '184 8th Ave, New York, NY 10011',
+    neighborhood: 'Chelsea',
+    resyUrl: null,
+    note: 'Cozy Chelsea wine and cocktail bar. Neighborhood favorite.',
+  },
+  {
+    name: 'Le Dive',
+    address: '37 Canal St, New York, NY 10002',
+    neighborhood: 'Lower East Side',
+    resyUrl: null,
+    note: 'French dive bar on Canal. Natural wine, fun energy, no pretense.',
+  },
+  {
+    name: 'Waverly Inn',
+    address: '16 Bank St, New York, NY 10014',
+    neighborhood: 'West Village',
+    resyUrl: 'https://resy.com/cities/ny/waverly-inn',
+    note: 'Old-world West Village charm. Fireplace, murals, classic American fare.',
+  },
+  {
+    name: 'The Nines',
+    address: '9 Great Jones St, New York, NY 10012',
+    neighborhood: 'NoHo',
+    resyUrl: null,
+    note: 'Intimate NoHo cocktail bar. Great bartenders, classic drinks done right.',
+  },
 ];
 
 async function main() {
