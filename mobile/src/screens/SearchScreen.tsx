@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ export function SearchScreen({ navigation }: any) {
   const [search, setSearch] = useState('');
   const [minRating, setMinRating] = useState<number | undefined>();
   const [bestForFilter, setBestForFilter] = useState<string | undefined>();
+  const [sortBy, setSortBy] = useState<'topRated' | 'mostReviewed' | 'newest'>('topRated');
 
   const queryClient = useQueryClient();
 
@@ -52,7 +53,31 @@ export function SearchScreen({ navigation }: any) {
     },
   });
 
+  const sortedVenues = useMemo(() => {
+    if (!venues) return [];
+    const list = [...venues];
+    switch (sortBy) {
+      case 'topRated':
+        return list.sort((a, b) => {
+          const aRating = a.avgVenueRating ?? a.avgMartiniRating ?? 0;
+          const bRating = b.avgVenueRating ?? b.avgMartiniRating ?? 0;
+          return bRating - aRating;
+        });
+      case 'mostReviewed':
+        return list.sort((a, b) => (b.ratingCount || 0) - (a.ratingCount || 0));
+      case 'newest':
+        return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      default:
+        return list;
+    }
+  }, [venues, sortBy]);
+
   const ratingOptions = [undefined, 3, 4, 5];
+  const sortOptions: { key: typeof sortBy; label: string }[] = [
+    { key: 'topRated', label: 'Top Rated' },
+    { key: 'mostReviewed', label: 'Most Reviewed' },
+    { key: 'newest', label: 'Newest' },
+  ];
 
   const listHeader = (
     <>
@@ -111,6 +136,23 @@ export function SearchScreen({ navigation }: any) {
         </View>
       </View>
 
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>SORT BY</Text>
+        <View style={styles.filterRow}>
+          {sortOptions.map((opt) => (
+            <TouchableOpacity
+              key={opt.key}
+              style={[styles.filterChip, sortBy === opt.key && styles.filterChipActive]}
+              onPress={() => setSortBy(opt.key)}
+            >
+              <Text style={[styles.filterChipText, sortBy === opt.key && styles.filterChipTextActive]}>
+                {opt.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
       {isLoading && (
         <ActivityIndicator style={{ marginTop: 32 }} color={colors.olive} />
       )}
@@ -125,7 +167,7 @@ export function SearchScreen({ navigation }: any) {
         </View>
 
         <FlatList
-          data={isLoading ? [] : (venues || [])}
+          data={isLoading ? [] : sortedVenues}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={listHeader}
           renderItem={({ item }) => {
@@ -149,13 +191,15 @@ export function SearchScreen({ navigation }: any) {
                   </TouchableOpacity>
                 </View>
                 <View style={styles.venueStats}>
-                  {item.avgVenueRating != null && (
-                    <OliveRatingDisplay rating={item.avgVenueRating} size={16} />
-                  )}
-                  {item.ratingCount != null && item.ratingCount > 0 && (
-                    <Text style={styles.ratingCount}>
-                      {item.ratingCount} {item.ratingCount === 1 ? 'rating' : 'ratings'}
-                    </Text>
+                  {(item.avgVenueRating != null || item.avgMartiniRating != null) ? (
+                    <>
+                      <OliveRatingDisplay rating={item.avgVenueRating ?? item.avgMartiniRating!} size={16} />
+                      <Text style={styles.ratingCount}>
+                        {item.ratingCount || 0} {(item.ratingCount || 0) === 1 ? 'rating' : 'ratings'}
+                      </Text>
+                    </>
+                  ) : (
+                    <Text style={styles.notRated}>Not rated yet</Text>
                   )}
                 </View>
                 {item.bestForTags && item.bestForTags.length > 0 && (
@@ -286,6 +330,11 @@ const styles = StyleSheet.create({
   },
   ratingCount: {
     fontSize: 12,
+    color: colors.textMuted,
+    fontFamily: fonts.body,
+  },
+  notRated: {
+    fontSize: 13,
     color: colors.textMuted,
     fontFamily: fonts.body,
   },
