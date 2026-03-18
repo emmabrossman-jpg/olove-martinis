@@ -1,8 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
 import MapView, { Marker, Callout } from 'react-native-maps';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
+import * as Location from 'expo-location';
+import { Ionicons } from '@expo/vector-icons';
 import { getVenues } from '../api/client';
 import { colors, fonts } from '../theme';
 
@@ -15,19 +17,55 @@ const NYC_REGION = {
 
 export function MapScreen() {
   const navigation = useNavigation<any>();
+  const mapRef = useRef<MapView>(null);
+  const [locationGranted, setLocationGranted] = useState(false);
+  const [search, setSearch] = useState('');
+
   const { data: venues = [] } = useQuery({
     queryKey: ['venues'],
     queryFn: () => getVenues(),
   });
 
-  const mappableVenues = venues.filter(
-    (v) => v.latitude != null && v.longitude != null
-  );
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      setLocationGranted(status === 'granted');
+    })();
+  }, []);
+
+  const handleLocateMe = async () => {
+    try {
+      const loc = await Location.getCurrentPositionAsync({});
+      mapRef.current?.animateToRegion({
+        latitude: loc.coords.latitude,
+        longitude: loc.coords.longitude,
+        latitudeDelta: 0.015,
+        longitudeDelta: 0.015,
+      }, 800);
+    } catch {}
+  };
+
+  const filteredVenues = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return venues.filter((v) => {
+      if (v.latitude == null || v.longitude == null) return false;
+      if (!q) return true;
+      return v.name.toLowerCase().includes(q) || v.neighborhood?.toLowerCase().includes(q);
+    });
+  }, [venues, search]);
 
   return (
     <View style={styles.container}>
-      <MapView style={styles.map} initialRegion={NYC_REGION}>
-        {mappableVenues.map((venue) => (
+      <MapView
+        ref={mapRef}
+        style={styles.map}
+        initialRegion={NYC_REGION}
+        showsUserLocation={locationGranted}
+        scrollEnabled={true}
+        zoomEnabled={true}
+        rotateEnabled={true}
+      >
+        {filteredVenues.map((venue) => (
           <Marker
             key={venue.id}
             coordinate={{
@@ -49,10 +87,27 @@ export function MapScreen() {
           </Marker>
         ))}
       </MapView>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>olove</Text>
-        <Text style={styles.headerSub}>~ map ~</Text>
+      <View style={styles.searchBar}>
+        <Ionicons name="search" size={18} color={colors.textMuted} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search bars..."
+          placeholderTextColor={colors.textMuted}
+          value={search}
+          onChangeText={setSearch}
+          returnKeyType="search"
+        />
+        {search.length > 0 && (
+          <TouchableOpacity onPress={() => setSearch('')}>
+            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
       </View>
+      {locationGranted && (
+        <TouchableOpacity style={styles.locateBtn} onPress={handleLocateMe} activeOpacity={0.8}>
+          <Ionicons name="locate" size={22} color={colors.olive} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -64,29 +119,27 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
   },
-  header: {
+  searchBar: {
     position: 'absolute',
     top: 60,
-    alignSelf: 'center',
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(253,248,240,0.92)',
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 16,
+    backgroundColor: 'rgba(253,248,240,0.95)',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
     borderWidth: 2,
     borderColor: colors.sage,
+    gap: 8,
   },
-  headerTitle: {
-    fontSize: 22,
-    fontFamily: fonts.heading,
-    color: colors.olive,
-    letterSpacing: 2,
-  },
-  headerSub: {
-    fontSize: 11,
-    fontFamily: fonts.headingRegular,
-    color: colors.fern,
-    letterSpacing: 3,
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: fonts.body,
+    color: colors.textDark,
+    padding: 0,
   },
   callout: {
     padding: 4,
@@ -101,5 +154,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2,
+  },
+  locateBtn: {
+    position: 'absolute',
+    bottom: 100,
+    right: 20,
+    backgroundColor: 'rgba(253,248,240,0.95)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.sage,
   },
 });
