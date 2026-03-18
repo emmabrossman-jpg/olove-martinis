@@ -13,7 +13,6 @@ import {
 import { signup, login } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts } from '../theme';
 
 export function LoginScreen() {
@@ -43,25 +42,16 @@ export function LoginScreen() {
   };
 
   return (
-    <StripedBackground>
+    <View style={styles.background}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.logoContainer}>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <MaterialCommunityIcons key={i} name="fruit-citrus" size={28} color={colors.olive} />
-              ))}
-            </View>
+            <MaterialCommunityIcons name="glass-cocktail" size={48} color="rgba(255,255,255,0.7)" />
             <Text style={styles.title}>olove</Text>
-            <Text style={styles.titleAccent}>~ martinis ~</Text>
-            <View style={styles.wavyLine}>
-              <Text style={styles.wavyText}>~~~~~~~~~</Text>
-            </View>
-            <Text style={styles.tagline}>rate every martini in NYC</Text>
-            <Text style={styles.taglineBold}>one olive at a time</Text>
+            <Text style={styles.titleAccent}>martinis</Text>
           </View>
 
           <View style={styles.formCard}>
@@ -73,7 +63,7 @@ export function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Your name"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor="rgba(255,255,255,0.35)"
                 value={name}
                 onChangeText={setName}
                 autoCapitalize="words"
@@ -83,7 +73,7 @@ export function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor="rgba(255,255,255,0.35)"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -93,7 +83,7 @@ export function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Password"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor="rgba(255,255,255,0.35)"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -103,7 +93,7 @@ export function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Invite code"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor="rgba(255,255,255,0.35)"
                 value={inviteCode}
                 onChangeText={setInviteCode}
                 autoCapitalize="characters"
@@ -130,105 +120,88 @@ export function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </StripedBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    backgroundColor: '#2C3E1F',
+  },
   container: {
     flex: 1,
   },
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 24,
+    padding: 28,
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 32,
-  },
-  oliveRow: {
-    fontSize: 28,
-    letterSpacing: 8,
-    marginBottom: 8,
+    marginBottom: 40,
   },
   title: {
-    fontSize: 52,
+    fontSize: 56,
     fontFamily: fonts.headingItalic,
-    color: colors.olive,
-    letterSpacing: 3,
+    color: 'rgba(255,255,255,0.9)',
+    letterSpacing: 4,
+    marginTop: 12,
   },
   titleAccent: {
-    fontSize: 20,
-    fontFamily: fonts.headingItalic,
-    color: colors.fern,
-    letterSpacing: 3,
-    marginTop: -4,
-  },
-  wavyLine: {
-    marginVertical: 8,
-  },
-  wavyText: {
     fontSize: 18,
-    color: colors.sage,
-    letterSpacing: 4,
-  },
-  tagline: {
-    fontSize: 14,
-    fontFamily: fonts.body,
-    color: colors.textLight,
-  },
-  taglineBold: {
-    fontSize: 14,
-    fontFamily: fonts.bodySemiBold,
-    color: colors.olive,
-    marginTop: 2,
+    fontFamily: fonts.headingItalic,
+    color: 'rgba(255,255,255,0.45)',
+    letterSpacing: 6,
+    marginTop: -2,
   },
   formCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 20,
     padding: 24,
-    borderWidth: 2,
-    borderColor: colors.sage,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   formTitle: {
     fontSize: 22,
     fontFamily: fonts.headingItalic,
-    color: colors.olive,
+    color: 'rgba(255,255,255,0.8)',
     textAlign: 'center',
     marginBottom: 20,
   },
   input: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.border,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
     borderRadius: 12,
     padding: 15,
     fontSize: 15,
     fontFamily: fonts.body,
-    color: colors.textDark,
+    color: 'rgba(255,255,255,0.9)',
     marginBottom: 12,
   },
   button: {
-    backgroundColor: colors.olive,
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
     marginTop: 4,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   buttonText: {
-    color: colors.white,
+    color: 'rgba(255,255,255,0.9)',
     fontSize: 17,
     fontFamily: fonts.bodySemiBold,
     letterSpacing: 0.5,
   },
   switchText: {
     textAlign: 'center',
-    color: colors.fern,
+    color: 'rgba(255,255,255,0.4)',
     fontSize: 13,
     fontFamily: fonts.bodyMedium,
   },
