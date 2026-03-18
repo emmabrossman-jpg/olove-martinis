@@ -85,10 +85,9 @@ export function MapScreen() {
               latitude: venue.latitude!,
               longitude: venue.longitude!,
             }}
+            pinColor={colors.olive}
+            image={undefined}
           >
-            <View style={styles.pin}>
-              <Ionicons name="ellipse" size={10} color={colors.white} />
-            </View>
             <Callout
               onPress={() =>
                 navigation.navigate('VenueDetail', { venueId: venue.id })
@@ -163,16 +162,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     color: colors.textDark,
     padding: 0,
-  },
-  pin: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.olive,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.white,
   },
   callout: {
     padding: 4,
