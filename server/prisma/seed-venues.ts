@@ -535,6 +535,27 @@ const bars = [
     resyUrl: null,
     note: 'Intimate NoHo cocktail bar. Great bartenders, classic drinks done right.',
   },
+  {
+    name: 'Beyond The Pale',
+    address: '53 Spring St, New York, NY 10012',
+    neighborhood: 'NoLita',
+    resyUrl: null,
+    note: 'Irish-inspired cocktail bar on Spring. Whiskey-forward but the martini holds up.',
+  },
+  {
+    name: "Sloane's",
+    address: '58 Thompson St, New York, NY 10012',
+    neighborhood: 'SoHo',
+    resyUrl: null,
+    note: 'Second-floor hideaway on Thompson. Speakeasy feel, well-crafted drinks.',
+  },
+  {
+    name: 'Goodnight Sonny',
+    address: '134 1st Ave, New York, NY 10009',
+    neighborhood: 'East Village',
+    resyUrl: null,
+    note: 'Retro East Village cocktail spot. Fun atmosphere, solid classics.',
+  },
 ];
 
 async function main() {
