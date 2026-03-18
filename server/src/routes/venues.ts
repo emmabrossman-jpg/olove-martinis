@@ -140,11 +140,19 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
     venue.venueRatings.forEach((r) => raterIds.add(r.userId));
     venue.martiniRatings.forEach((r) => raterIds.add(r.userId));
 
-    // Get Google Places editorial summary (non-blocking)
+    // Get Google Places details (summary + hours), cache hours on first fetch
     let googleSummary: string | null = null;
+    let hours: string | null = venue.hours;
     try {
       const details = await getPlaceSummary(`${venue.name} ${venue.neighborhood} NYC`);
       googleSummary = details?.editorialSummary || null;
+      if (!venue.hours && details?.hours) {
+        hours = details.hours;
+        await prisma.venue.update({
+          where: { id: venue.id },
+          data: { hours },
+        });
+      }
     } catch {}
 
     res.json({
@@ -154,6 +162,7 @@ router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
       neighborhood: venue.neighborhood,
       resyUrl: venue.resyUrl,
       note: venue.note,
+      hours,
       latitude: venue.latitude,
       longitude: venue.longitude,
       avgVenueRating: venueAvg ? Math.round(venueAvg * 10) / 10 : null,

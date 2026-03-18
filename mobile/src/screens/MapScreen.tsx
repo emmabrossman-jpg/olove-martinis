@@ -33,6 +33,8 @@ export function MapScreen() {
     })();
   }, []);
 
+  const [region, setRegion] = useState(NYC_REGION);
+
   const handleLocateMe = async () => {
     try {
       const loc = await Location.getCurrentPositionAsync({});
@@ -43,6 +45,16 @@ export function MapScreen() {
         longitudeDelta: 0.015,
       }, 800);
     } catch {}
+  };
+
+  const handleZoom = (factor: number) => {
+    const newRegion = {
+      ...region,
+      latitudeDelta: region.latitudeDelta * factor,
+      longitudeDelta: region.longitudeDelta * factor,
+    };
+    setRegion(newRegion);
+    mapRef.current?.animateToRegion(newRegion, 300);
   };
 
   const filteredVenues = useMemo(() => {
@@ -64,6 +76,7 @@ export function MapScreen() {
         scrollEnabled={true}
         zoomEnabled={true}
         rotateEnabled={true}
+        onRegionChangeComplete={setRegion}
       >
         {filteredVenues.map((venue) => (
           <Marker
@@ -72,8 +85,10 @@ export function MapScreen() {
               latitude: venue.latitude!,
               longitude: venue.longitude!,
             }}
-            pinColor={colors.olive}
           >
+            <View style={styles.pin}>
+              <Ionicons name="ellipse" size={10} color={colors.white} />
+            </View>
             <Callout
               onPress={() =>
                 navigation.navigate('VenueDetail', { venueId: venue.id })
@@ -103,11 +118,19 @@ export function MapScreen() {
           </TouchableOpacity>
         )}
       </View>
-      {locationGranted && (
-        <TouchableOpacity style={styles.locateBtn} onPress={handleLocateMe} activeOpacity={0.8}>
-          <Ionicons name="locate" size={22} color={colors.olive} />
+      <View style={styles.mapControls}>
+        <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(0.5)} activeOpacity={0.8}>
+          <Ionicons name="add" size={22} color={colors.olive} />
         </TouchableOpacity>
-      )}
+        <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(2)} activeOpacity={0.8}>
+          <Ionicons name="remove" size={22} color={colors.olive} />
+        </TouchableOpacity>
+        {locationGranted && (
+          <TouchableOpacity style={styles.controlBtn} onPress={handleLocateMe} activeOpacity={0.8}>
+            <Ionicons name="locate" size={22} color={colors.olive} />
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
@@ -141,6 +164,16 @@ const styles = StyleSheet.create({
     color: colors.textDark,
     padding: 0,
   },
+  pin: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.olive,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
   callout: {
     padding: 4,
     minWidth: 120,
@@ -155,10 +188,13 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: 2,
   },
-  locateBtn: {
+  mapControls: {
     position: 'absolute',
     bottom: 100,
-    right: 20,
+    right: 16,
+    gap: 8,
+  },
+  controlBtn: {
     backgroundColor: 'rgba(253,248,240,0.95)',
     width: 44,
     height: 44,

@@ -23,6 +23,7 @@ export interface Venue {
   neighborhood: string;
   resyUrl: string | null;
   note: string | null;
+  hours: string | null;
   latitude: number | null;
   longitude: number | null;
   avgVenueRating: number | null;

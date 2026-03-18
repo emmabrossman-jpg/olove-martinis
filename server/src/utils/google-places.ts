@@ -13,6 +13,7 @@ interface PlaceResult {
 
 interface PlaceDetails {
   editorialSummary: string | null;
+  hours: string | null;
 }
 
 /**
@@ -82,7 +83,7 @@ export async function getPlaceSummary(query: string): Promise<PlaceDetails | nul
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': API_KEY,
-        'X-Goog-FieldMask': 'places.editorialSummary',
+        'X-Goog-FieldMask': 'places.editorialSummary,places.currentOpeningHours',
       },
       body: JSON.stringify({
         textQuery: query,
@@ -99,8 +100,13 @@ export async function getPlaceSummary(query: string): Promise<PlaceDetails | nul
     const data = await res.json();
     if (!data.places || data.places.length === 0) return null;
 
+    const place = data.places[0];
+    const weekdayDescriptions = place.currentOpeningHours?.weekdayDescriptions;
+    const hours = weekdayDescriptions ? weekdayDescriptions.join('\n') : null;
+
     return {
-      editorialSummary: data.places[0].editorialSummary?.text || null,
+      editorialSummary: place.editorialSummary?.text || null,
+      hours,
     };
   } catch {
     return null;

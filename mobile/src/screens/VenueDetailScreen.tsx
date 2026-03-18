@@ -174,6 +174,23 @@ export function VenueDetailScreen({ route }: any) {
           </View>
         )}
 
+        {venue.hours && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Hours</Text>
+            <View style={styles.hoursCard}>
+              {venue.hours.split('\n').map((line, i) => {
+                const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+                const isToday = line.toLowerCase().startsWith(today.toLowerCase());
+                return (
+                  <Text key={i} style={[styles.hoursLine, isToday && styles.hoursToday]}>
+                    {line}
+                  </Text>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
         {venue.latitude != null && venue.longitude != null && (
           <TouchableOpacity
             activeOpacity={0.9}
@@ -336,6 +353,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.headingRegular,
     color: colors.olive,
     marginBottom: 10,
+  },
+  hoursCard: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  hoursLine: {
+    fontSize: 13,
+    fontFamily: fonts.body,
+    color: colors.textLight,
+    lineHeight: 22,
+  },
+  hoursToday: {
+    fontFamily: fonts.bodySemiBold,
+    color: colors.olive,
   },
   tagsRow: {
     flexDirection: 'row',
