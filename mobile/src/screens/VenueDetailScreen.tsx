@@ -17,7 +17,7 @@ import { BestForBadge } from '../components/BestForBadge';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { useAuth } from '../context/AuthContext';
-import { colors, fonts } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 export function VenueDetailScreen({ route }: any) {
   const { venueId } = route.params;
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    padding: 20,
+    padding: spacing.screenPadding,
     paddingTop: 60,
     paddingBottom: 40,
   },
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 32,
-    fontFamily: fonts.heading,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
   },
   wantToTryBtn: {
@@ -262,15 +262,16 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   neighborhood: {
-    fontSize: 15,
+    fontSize: 14,
     color: colors.fern,
-    fontFamily: fonts.bodyMedium,
+    fontFamily: fonts.body,
     marginTop: 4,
   },
   address: {
     fontSize: 13,
-    color: colors.textMuted,
+    color: colors.textLight,
     fontFamily: fonts.body,
+    opacity: 0.6,
     marginTop: 2,
   },
   summary: {
@@ -295,8 +296,8 @@ const styles = StyleSheet.create({
   ratingsCard: {
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: 16,
-    padding: 20,
-    marginTop: 20,
+    padding: spacing.cardPadding,
+    marginTop: spacing.sectionGap,
     borderWidth: 2,
     borderColor: colors.sage,
   },
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontFamily: fonts.heading,
+    fontFamily: fonts.headingRegular,
     color: colors.olive,
     marginBottom: 10,
   },

@@ -13,7 +13,7 @@ import { OliveRating } from '../components/OliveRating';
 import { Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { FeedItem } from '../types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -181,31 +181,31 @@ const styles = StyleSheet.create({
     color: colors.olive,
   },
   name: {
-    fontSize: 26,
-    fontFamily: fonts.heading,
+    fontSize: 32,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
   },
   stats: {
     fontSize: 14,
     color: colors.textLight,
-    fontFamily: fonts.bodyMedium,
+    fontFamily: fonts.body,
     marginTop: 4,
   },
   sectionTitle: {
     fontSize: 18,
-    fontFamily: fonts.heading,
+    fontFamily: fonts.headingRegular,
     color: colors.olive,
-    paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.sectionGap,
     paddingBottom: 8,
   },
   list: { paddingBottom: 32 },
   ratingCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 14,
-    padding: 14,
-    marginBottom: 10,
-    marginHorizontal: 16,
+    padding: spacing.cardPadding,
+    marginBottom: spacing.cardGap,
+    marginHorizontal: spacing.screenPadding,
     borderWidth: 2,
     borderColor: colors.border,
   },
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 4,
   },
-  venueName: { fontSize: 16, fontFamily: fonts.heading, color: colors.olive },
+  venueName: { fontSize: 18, fontFamily: fonts.headingRegular, color: colors.olive },
   ratingMeta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -233,9 +233,9 @@ const styles = StyleSheet.create({
   wantToTryCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 14,
-    padding: 14,
-    marginBottom: 10,
-    marginHorizontal: 16,
+    padding: spacing.cardPadding,
+    marginBottom: spacing.cardGap,
+    marginHorizontal: spacing.screenPadding,
     borderWidth: 2,
     borderColor: colors.sage,
     borderStyle: 'dashed' as any,
@@ -245,9 +245,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   wttNeighborhood: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textLight,
     fontFamily: fonts.body,
+    opacity: 0.6,
     marginTop: 2,
   },
   empty: { alignItems: 'center', paddingTop: 20, paddingBottom: 10 },

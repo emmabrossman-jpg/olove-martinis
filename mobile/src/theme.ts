@@ -1,5 +1,4 @@
 // Olove Martinis — Design System
-// Fun, whimsical, painted cocktail bar with olive & fern greens
 
 export const colors = {
   // Core greens
@@ -37,10 +36,23 @@ export const colors = {
 };
 
 export const fonts = {
+  // Headings
   heading: 'PlayfairDisplay_700Bold',
   headingRegular: 'PlayfairDisplay_400Regular',
+  headingItalic: 'PlayfairDisplay_400Regular_Italic',
+  headingBoldItalic: 'PlayfairDisplay_700Bold_Italic',
+  // Body
   body: 'Inter_400Regular',
   bodyMedium: 'Inter_500Medium',
   bodySemiBold: 'Inter_600SemiBold',
   bodyBold: 'Inter_700Bold',
+};
+
+export const spacing = {
+  screenPadding: 24,
+  cardPadding: 20,
+  cardGap: 16,
+  sectionGap: 24,
+  chipVertical: 10,
+  chipHorizontal: 18,
 };

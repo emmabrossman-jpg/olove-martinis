@@ -14,7 +14,7 @@ import { OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
-import { colors, fonts } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 export function SearchScreen({ navigation }: any) {
   const [search, setSearch] = useState('');
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.screenPadding,
     paddingTop: 60,
     paddingBottom: 12,
     backgroundColor: 'rgba(255,255,255,0.7)',
@@ -196,10 +196,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.sage,
   },
   header: {
-    fontSize: 28,
-    fontFamily: fonts.heading,
+    fontSize: 32,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
-    letterSpacing: 1,
   },
   searchInput: {
     backgroundColor: 'rgba(255,255,255,0.9)',
@@ -207,36 +206,37 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: fonts.body,
-    marginHorizontal: 16,
+    marginHorizontal: spacing.screenPadding,
     marginTop: 16,
     marginBottom: 12,
     color: colors.textDark,
   },
   filterSection: {
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.screenPadding,
     marginBottom: 8,
   },
   filterLabel: {
-    fontSize: 10,
-    fontFamily: fonts.bodySemiBold,
-    color: colors.textMuted,
+    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    color: colors.olive,
     marginBottom: 6,
     letterSpacing: 1.5,
+    textTransform: 'uppercase' as any,
   },
   filterRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
   },
   filterChip: {
     backgroundColor: 'rgba(255,255,255,0.8)',
     borderWidth: 2,
     borderColor: colors.border,
     borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: spacing.chipHorizontal,
+    paddingVertical: spacing.chipVertical,
   },
   filterChipActive: {
     backgroundColor: colors.olive,
@@ -251,13 +251,13 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   list: {
-    padding: 16,
+    padding: spacing.screenPadding,
   },
   venueCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
+    padding: spacing.cardPadding,
+    marginBottom: spacing.cardGap,
     borderWidth: 2,
     borderColor: colors.border,
   },
@@ -267,14 +267,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   venueName: {
-    fontSize: 17,
-    fontFamily: fonts.heading,
+    fontSize: 18,
+    fontFamily: fonts.headingRegular,
     color: colors.olive,
   },
   venueNeighborhood: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textLight,
     fontFamily: fonts.body,
+    opacity: 0.6,
     marginTop: 3,
   },
   venueStats: {

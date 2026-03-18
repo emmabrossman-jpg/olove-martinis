@@ -23,7 +23,7 @@ import { OliveRating } from '../components/OliveRating';
 import { Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { Venue } from '../types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 // ── Chip selector ──
 
@@ -92,8 +92,8 @@ const chipStyles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.border,
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingHorizontal: spacing.chipHorizontal,
+    paddingVertical: spacing.chipVertical,
   },
   chipActive: {
     backgroundColor: colors.olive,
@@ -593,13 +593,13 @@ export function RateScreen({ navigation, route }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: { padding: 20, paddingTop: 60, paddingBottom: 40 },
+  scroll: { padding: spacing.screenPadding, paddingTop: 60, paddingBottom: 40 },
   tabRow: {
     flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.6)',
     borderRadius: 14,
     padding: 4,
-    marginBottom: 20,
+    marginBottom: spacing.sectionGap,
     borderWidth: 2,
     borderColor: colors.border,
   },
@@ -621,11 +621,13 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   label: {
-    fontSize: 14,
-    fontFamily: fonts.bodySemiBold,
-    color: colors.fern,
+    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    color: colors.olive,
     marginBottom: 6,
-    marginTop: 16,
+    marginTop: spacing.sectionGap,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase' as any,
   },
   input: {
     backgroundColor: 'rgba(255,255,255,0.9)',
@@ -633,7 +635,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: fonts.body,
     color: colors.textDark,
     marginBottom: 8,

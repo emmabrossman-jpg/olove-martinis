@@ -154,13 +154,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 52,
-    fontFamily: fonts.heading,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
     letterSpacing: 3,
   },
   titleAccent: {
     fontSize: 20,
-    fontFamily: fonts.headingRegular,
+    fontFamily: fonts.headingItalic,
     color: colors.fern,
     letterSpacing: 3,
     marginTop: -4,
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   formTitle: {
     fontSize: 22,
-    fontFamily: fonts.heading,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
     textAlign: 'center',
     marginBottom: 20,

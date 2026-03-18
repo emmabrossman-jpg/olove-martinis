@@ -14,7 +14,7 @@ import { OliveRating } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
-import { colors, fonts } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 function timeAgo(dateStr: string): string {
   const now = Date.now();
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.screenPadding,
     paddingTop: 60,
     paddingBottom: 16,
     backgroundColor: 'rgba(255,255,255,0.7)',
@@ -152,38 +152,35 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.sage,
   },
   headerTitle: {
-    fontSize: 30,
-    fontFamily: fonts.heading,
+    fontSize: 28,
+    fontFamily: fonts.headingItalic,
     color: colors.olive,
-    letterSpacing: 2,
+    letterSpacing: 3,
   },
   headerSubtitle: {
-    fontSize: 12,
-    fontFamily: fonts.headingRegular,
+    fontSize: 13,
+    fontFamily: fonts.headingItalic,
     color: colors.fern,
     letterSpacing: 3,
-    marginTop: -4,
-  },
-  headerOlive: {
-    fontSize: 36,
+    marginTop: -2,
   },
   list: {
-    padding: 16,
+    padding: spacing.screenPadding,
     paddingBottom: 32,
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 14,
+    padding: spacing.cardPadding,
+    marginBottom: spacing.cardGap,
     borderWidth: 2,
     borderColor: colors.border,
   },
   wantToTryCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 14,
+    padding: spacing.cardPadding,
+    marginBottom: spacing.cardGap,
     borderWidth: 2,
     borderColor: colors.sage,
     borderStyle: 'dashed' as any,
@@ -240,15 +237,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   venueName: {
-    fontSize: 19,
-    fontFamily: fonts.heading,
+    fontSize: 18,
+    fontFamily: fonts.headingRegular,
     color: colors.olive,
     flex: 1,
   },
   ratingType: {
     fontSize: 13,
     color: colors.fern,
-    fontFamily: fonts.bodyMedium,
+    fontFamily: fonts.body,
+    opacity: 0.6,
     marginBottom: 8,
   },
   tagsRow: {

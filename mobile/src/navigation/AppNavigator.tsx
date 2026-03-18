@@ -56,8 +56,9 @@ function MainTabs() {
         tabBarActiveTintColor: colors.olive,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: {
-          fontFamily: fonts.bodyMedium,
-          fontSize: 10,
+          fontFamily: fonts.body,
+          fontSize: 11,
+          letterSpacing: 0.5,
           marginTop: -2,
         },
         tabBarStyle: {
@@ -91,17 +92,17 @@ export function AppNavigator() {
       }}>
         <MaterialCommunityIcons name="fruit-citrus" size={56} color={colors.olive} />
         <Text style={{
-          fontSize: 22,
-          fontFamily: fonts.heading,
+          fontSize: 28,
+          fontFamily: fonts.headingItalic,
           color: colors.olive,
           marginTop: 12,
-          letterSpacing: 2,
+          letterSpacing: 3,
         }}>
           olove
         </Text>
         <Text style={{
-          fontSize: 11,
-          fontFamily: fonts.headingRegular,
+          fontSize: 13,
+          fontFamily: fonts.headingItalic,
           color: colors.fern,
           letterSpacing: 3,
           marginTop: 2,
@@ -124,7 +125,12 @@ export function AppNavigator() {
               headerShown: true,
               headerTitle: '',
               headerBackTitle: 'Back',
+              headerBackTitleStyle: {
+                fontFamily: fonts.body,
+                fontSize: 14,
+              },
               headerTintColor: colors.olive,
+              headerShadowVisible: false,
               headerStyle: {
                 backgroundColor: colors.cream,
               },
