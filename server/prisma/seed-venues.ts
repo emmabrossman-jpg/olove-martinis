@@ -461,6 +461,43 @@ const bars = [
     resyUrl: 'https://resy.com/cities/ny/cafe-cluny',
     note: 'Quiet West Village corner. French-American. Great for a relaxed martini.',
   },
+
+  // ─── Batch 4 ───
+  {
+    name: 'Bar Valentina',
+    address: '85 Orchard St, New York, NY 10002',
+    neighborhood: 'Lower East Side',
+    resyUrl: null,
+    note: 'Tiny Italian wine bar on Orchard. Spritzes and martinis. Standing room vibes.',
+  },
+  {
+    name: 'Holywater',
+    address: '112 Reade St, New York, NY 10013',
+    neighborhood: 'Tribeca',
+    resyUrl: 'https://resy.com/cities/ny/holywater',
+    note: 'Moody Tribeca cocktail bar. Creative drinks, intimate atmosphere.',
+  },
+  {
+    name: 'Deux Chats',
+    address: '27 Broadway, Brooklyn, NY 11249',
+    neighborhood: 'Williamsburg',
+    resyUrl: null,
+    note: 'French-inspired neighborhood bar. Natural wine and classic cocktails.',
+  },
+  {
+    name: 'Bar Belly',
+    address: '14B Orchard St, New York, NY 10002',
+    neighborhood: 'Lower East Side',
+    resyUrl: null,
+    note: 'Tiny LES gem. No-frills cocktails in a cozy basement setting.',
+  },
+  {
+    name: 'Pearl Box',
+    address: '357 W Broadway, New York, NY 10013',
+    neighborhood: 'SoHo',
+    resyUrl: null,
+    note: 'Chinese-American cocktail bar in SoHo. Creative twists on classics.',
+  },
 ];
 
 async function main() {
