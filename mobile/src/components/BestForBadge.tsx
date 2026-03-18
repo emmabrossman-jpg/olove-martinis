@@ -5,10 +5,10 @@ import { colors, fonts } from '../theme';
 const badgeColors = [
   { bg: '#E8F0E0', text: '#4F7942' },
   { bg: '#FFF3D6', text: '#C8983E' },
-  { bg: '#FCE8E2', text: '#E07A5F' },
   { bg: '#E0ECE8', text: '#3d6b5a' },
-  { bg: '#F0E8F5', text: '#7a5a8e' },
-  { bg: '#E8F0F5', text: '#4a6e8a' },
+  { bg: '#EDEBE8', text: '#6B6560' },
+  { bg: '#E5EDE0', text: '#556B2F' },
+  { bg: '#EBE8E4', text: '#7A756E' },
 ];
 
 function hashString(str: string): number {
