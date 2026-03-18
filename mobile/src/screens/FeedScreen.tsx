@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.cardGap,
     borderWidth: 2,
     borderColor: colors.sage,
-    borderStyle: 'dashed' as any,
+    borderStyle: 'solid' as any,
   },
   wantToTryLabel: {
     fontSize: 12,

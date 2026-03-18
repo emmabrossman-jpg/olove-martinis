@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.screenPadding,
     borderWidth: 2,
     borderColor: colors.sage,
-    borderStyle: 'dashed' as any,
+    borderStyle: 'solid' as any,
   },
   wttRow: {
     flexDirection: 'row',
