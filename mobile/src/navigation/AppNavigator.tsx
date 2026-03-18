@@ -24,7 +24,7 @@ function TabIcon({ label, focused }: { label: string; focused: boolean }) {
     Feed: <MaterialCommunityIcons name="glass-cocktail" size={size} color={iconColor} />,
     Search: <Ionicons name="search" size={size} color={iconColor} />,
     Map: <Ionicons name="map-outline" size={size} color={iconColor} />,
-    Rate: <MaterialCommunityIcons name="fruit-citrus" size={size} color={iconColor} />,
+    Rate: <Ionicons name="create-outline" size={size} color={iconColor} />,
     Profile: <Ionicons name="person-outline" size={size} color={iconColor} />,
   };
   return (
@@ -90,7 +90,7 @@ export function AppNavigator() {
         alignItems: 'center',
         backgroundColor: colors.cream,
       }}>
-        <MaterialCommunityIcons name="fruit-citrus" size={56} color={colors.olive} />
+        <Ionicons name="ellipse" size={42} color={colors.olive} />
         <Text style={{
           fontSize: 28,
           fontFamily: fonts.headingItalic,

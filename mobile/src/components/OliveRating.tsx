@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme';
 
 interface OliveRatingProps {
@@ -18,12 +18,11 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
       {olives.map((n) => {
         const filled = n <= rating;
         const olive = (
-          <MaterialCommunityIcons
+          <Ionicons
             key={n}
-            name="fruit-citrus"
-            size={size}
-            color={filled ? colors.olive : colors.sage}
-            style={{ opacity: filled ? 1 : 0.35 }}
+            name="ellipse"
+            size={size * 0.75}
+            color={filled ? colors.olive : colors.border}
           />
         );
 
@@ -43,7 +42,7 @@ export function OliveRating({ rating, size = 24, interactive = false, onRate }: 
 export function OliveRatingDisplay({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
     <View style={styles.displayContainer}>
-      <MaterialCommunityIcons name="fruit-citrus" size={size} color={colors.olive} />
+      <Ionicons name="ellipse" size={size * 0.75} color={colors.olive} />
       <Text style={[styles.ratingText, { fontSize: size + 2 }]}>{rating.toFixed(1)}</Text>
     </View>
   );
@@ -52,7 +51,8 @@ export function OliveRatingDisplay({ rating, size = 16 }: { rating: number; size
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 6,
+    alignItems: 'center',
   },
   touchable: {
     padding: 4,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   displayContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   ratingText: {
     fontFamily: fonts.heading,
