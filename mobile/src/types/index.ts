@@ -4,7 +4,16 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  bio: string | null;
+  martiniOrder: string | null;
+  strength: string | null;
+  city: string | null;
   createdAt: string;
+  stats?: {
+    martiniCount: number;
+    avgOliveScore: number | null;
+    wantToTryCount: number;
+  };
 }
 
 export interface Venue {

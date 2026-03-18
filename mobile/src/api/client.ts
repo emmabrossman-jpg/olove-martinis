@@ -96,6 +96,19 @@ export async function getMe(): Promise<User> {
   return request<User>('/me');
 }
 
+export async function updateProfile(data: {
+  name?: string;
+  bio?: string;
+  martiniOrder?: string;
+  strength?: string;
+  city?: string;
+}): Promise<User> {
+  return request<User>('/me', {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
 // ── Venues ──
 
 export async function getVenues(params?: VenueSearchParams): Promise<Venue[]> {

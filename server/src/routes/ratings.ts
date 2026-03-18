@@ -196,20 +196,76 @@ router.get('/feed', authenticate, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// GET /me — current user
+// GET /me — current user with profile and stats
 router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.userId },
-      select: { id: true, name: true, email: true, createdAt: true },
+      select: {
+        id: true, name: true, email: true, createdAt: true,
+        bio: true, martiniOrder: true, strength: true, city: true,
+      },
     });
     if (!user) {
       res.status(404).json({ message: 'User not found' });
       return;
     }
-    res.json(user);
+
+    // Compute stats
+    const [martiniCount, venueRatingCount, wantToTryCount, martiniRatings] = await Promise.all([
+      prisma.martiniRating.count({ where: { userId: req.userId } }),
+      prisma.venueRating.count({ where: { userId: req.userId } }),
+      prisma.wantToTry.count({ where: { userId: req.userId } }),
+      prisma.martiniRating.findMany({
+        where: { userId: req.userId },
+        select: { oliveRating: true },
+      }),
+    ]);
+
+    const allRatings = [
+      ...martiniRatings.map((r) => r.oliveRating),
+    ];
+    const avgOliveScore = allRatings.length > 0
+      ? Math.round((allRatings.reduce((a, b) => a + b, 0) / allRatings.length) * 10) / 10
+      : null;
+
+    res.json({
+      ...user,
+      stats: {
+        martiniCount,
+        avgOliveScore,
+        wantToTryCount,
+      },
+    });
   } catch (err) {
     console.error('Get me error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// PATCH /me — update user profile
+router.patch('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const { bio, martiniOrder, strength, city, name } = req.body;
+
+    const user = await prisma.user.update({
+      where: { id: req.userId },
+      data: {
+        ...(name !== undefined && { name }),
+        ...(bio !== undefined && { bio }),
+        ...(martiniOrder !== undefined && { martiniOrder }),
+        ...(strength !== undefined && { strength }),
+        ...(city !== undefined && { city }),
+      },
+      select: {
+        id: true, name: true, email: true, createdAt: true,
+        bio: true, martiniOrder: true, strength: true, city: true,
+      },
+    });
+
+    res.json(user);
+  } catch (err) {
+    console.error('Update profile error:', err);
     res.status(500).json({ message: 'Server error' });
   }
 });

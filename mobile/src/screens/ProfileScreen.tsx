@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   SectionList,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
-import { getMyRatings, getMyWantToTryDetailed, WantToTryItem } from '../api/client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getMe, getMyRatings, getMyWantToTryDetailed, updateProfile, WantToTryItem } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { OliveRating } from '../components/OliveRating';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,8 +25,109 @@ function formatDate(dateStr: string): string {
   });
 }
 
+// ── Editable field ──
+
+function EditableField({
+  label,
+  value,
+  placeholder,
+  onSave,
+}: {
+  label: string;
+  value: string | null;
+  placeholder: string;
+  onSave: (val: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value || '');
+
+  if (editing) {
+    return (
+      <View style={fieldStyles.container}>
+        <Text style={fieldStyles.label}>{label}</Text>
+        <View style={fieldStyles.editRow}>
+          <TextInput
+            style={fieldStyles.input}
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={placeholder}
+            placeholderTextColor={colors.textMuted}
+            autoFocus
+          />
+          <TouchableOpacity
+            onPress={() => {
+              onSave(draft.trim());
+              setEditing(false);
+            }}
+          >
+            <Text style={fieldStyles.save}>Save</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <TouchableOpacity style={fieldStyles.container} onPress={() => { setDraft(value || ''); setEditing(true); }}>
+      <Text style={fieldStyles.label}>{label}</Text>
+      <Text style={value ? fieldStyles.value : fieldStyles.placeholder}>
+        {value || placeholder}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+const fieldStyles = StyleSheet.create({
+  container: { flex: 1 },
+  label: {
+    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    color: colors.olive,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  value: {
+    fontSize: 15,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.textDark,
+  },
+  placeholder: {
+    fontSize: 14,
+    fontFamily: fonts.body,
+    color: colors.textMuted,
+  },
+  editRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: fonts.body,
+    color: colors.textDark,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.sage,
+    paddingVertical: 4,
+  },
+  save: {
+    fontSize: 14,
+    fontFamily: fonts.bodySemiBold,
+    color: colors.fern,
+  },
+});
+
+// ── Main screen ──
+
 export function ProfileScreen({ navigation }: any) {
-  const { user, logout } = useAuth();
+  const { user, setUser, logout } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: profile } = useQuery({
+    queryKey: ['me'],
+    queryFn: getMe,
+  });
 
   const { data: ratings } = useQuery({
     queryKey: ['myRatings'],
@@ -35,6 +138,20 @@ export function ProfileScreen({ navigation }: any) {
     queryKey: ['myWantToTryDetailed'],
     queryFn: getMyWantToTryDetailed,
   });
+
+  const updateMutation = useMutation({
+    mutationFn: updateProfile,
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      setUser(updated);
+    },
+  });
+
+  const saveField = (field: string) => (value: string) => {
+    updateMutation.mutate({ [field]: value });
+  };
+
+  const stats = profile?.stats;
 
   // Sort ratings by olive rating descending
   const sortedRatings = React.useMemo(() => {
@@ -79,7 +196,6 @@ export function ProfileScreen({ navigation }: any) {
       );
     }
 
-    // Want to try item
     const wttItem = item as WantToTryItem;
     const venue = wttItem?.venue;
     return (
@@ -114,14 +230,82 @@ export function ProfileScreen({ navigation }: any) {
             <Text style={styles.sectionTitle}>{section.title}</Text>
           )}
           ListHeaderComponent={
-            <View style={styles.profileHeader}>
-              <View style={styles.avatarLarge}>
-                <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase()}</Text>
+            <View>
+              {/* Identity */}
+              <View style={styles.profileHeader}>
+                <View style={styles.avatarLarge}>
+                  <Text style={styles.avatarText}>{profile?.name?.charAt(0).toUpperCase() || '?'}</Text>
+                </View>
+                <Text style={styles.name}>{profile?.name}</Text>
+                {profile?.bio ? (
+                  <Text style={styles.bio}>{profile.bio}</Text>
+                ) : (
+                  <TouchableOpacity onPress={() => {
+                    Alert.prompt('Bio', 'Write a short bio', (text) => {
+                      if (text?.trim()) saveField('bio')(text.trim());
+                    });
+                  }}>
+                    <Text style={styles.addBio}>+ Add a bio</Text>
+                  </TouchableOpacity>
+                )}
               </View>
-              <Text style={styles.name}>{user?.name}</Text>
-              <Text style={styles.stats}>
-                {sortedRatings.length} rated  ·  {wantToTry?.length || 0} want to try
-              </Text>
+
+              {/* Stats row */}
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{stats?.martiniCount ?? 0}</Text>
+                  <Text style={styles.statLabel}>Martinis</Text>
+                </View>
+                <View style={styles.statDivider} />
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{stats?.avgOliveScore?.toFixed(1) ?? '—'}</Text>
+                  <Text style={styles.statLabel}>Avg Score</Text>
+                </View>
+                <View style={styles.statDivider} />
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{stats?.wantToTryCount ?? 0}</Text>
+                  <Text style={styles.statLabel}>Want to Try</Text>
+                </View>
+              </View>
+
+              {/* Taste profile card */}
+              <View style={styles.tasteCard}>
+                <Text style={styles.tasteTitle}>Taste Profile</Text>
+                <View style={styles.tasteGrid}>
+                  <View style={styles.tasteCell}>
+                    <EditableField
+                      label="My Order"
+                      value={profile?.martiniOrder || null}
+                      placeholder="e.g., Dirty with blue cheese"
+                      onSave={saveField('martiniOrder')}
+                    />
+                  </View>
+                  <View style={styles.tasteCell}>
+                    <EditableField
+                      label="Strength"
+                      value={profile?.strength || null}
+                      placeholder="e.g., Strong"
+                      onSave={saveField('strength')}
+                    />
+                  </View>
+                  <View style={styles.tasteCell}>
+                    <EditableField
+                      label="City"
+                      value={profile?.city || null}
+                      placeholder="e.g., New York"
+                      onSave={saveField('city')}
+                    />
+                  </View>
+                  <View style={styles.tasteCell}>
+                    <EditableField
+                      label="Bio"
+                      value={profile?.bio || null}
+                      placeholder="A little about you"
+                      onSave={saveField('bio')}
+                    />
+                  </View>
+                </View>
+              </View>
             </View>
           }
           ListFooterComponent={
@@ -160,6 +344,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 60,
     paddingBottom: 20,
+    paddingHorizontal: spacing.screenPadding,
     backgroundColor: 'rgba(255,255,255,0.7)',
     borderBottomWidth: 2,
     borderBottomColor: colors.sage,
@@ -185,12 +370,80 @@ const styles = StyleSheet.create({
     fontFamily: fonts.headingItalic,
     color: colors.olive,
   },
-  stats: {
+  bio: {
     fontSize: 14,
-    color: colors.textLight,
     fontFamily: fonts.body,
-    marginTop: 4,
+    color: colors.textLight,
+    marginTop: 6,
+    textAlign: 'center',
   },
+  addBio: {
+    fontSize: 13,
+    fontFamily: fonts.bodyMedium,
+    color: colors.fern,
+    marginTop: 6,
+  },
+
+  // Stats
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    marginHorizontal: spacing.screenPadding,
+    marginTop: spacing.sectionGap,
+    borderRadius: 16,
+    padding: spacing.cardPadding,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  statBox: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 24,
+    fontFamily: fonts.heading,
+    color: colors.olive,
+  },
+  statLabel: {
+    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    color: colors.textMuted,
+    letterSpacing: 0.5,
+    marginTop: 2,
+  },
+  statDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: colors.border,
+  },
+
+  // Taste profile
+  tasteCard: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    marginHorizontal: spacing.screenPadding,
+    marginTop: spacing.cardGap,
+    borderRadius: 16,
+    padding: spacing.cardPadding,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  tasteTitle: {
+    fontSize: 18,
+    fontFamily: fonts.headingRegular,
+    color: colors.olive,
+    marginBottom: 16,
+  },
+  tasteGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  tasteCell: {
+    width: '46%',
+  },
+
+  // Sections
   sectionTitle: {
     fontSize: 18,
     fontFamily: fonts.headingRegular,
@@ -254,7 +507,7 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', paddingTop: 20, paddingBottom: 10 },
   emptyText: { color: colors.textMuted, fontSize: 14, fontFamily: fonts.body },
   logoutBtn: {
-    margin: 16,
+    margin: spacing.screenPadding,
     padding: 14,
     borderRadius: 12,
     borderWidth: 2,
