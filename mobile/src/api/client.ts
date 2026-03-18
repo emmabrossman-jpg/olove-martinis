@@ -109,6 +109,39 @@ export async function updateProfile(data: {
   });
 }
 
+// ── Suggest ──
+
+export interface SuggestResult {
+  venue: {
+    id: string;
+    name: string;
+    neighborhood: string;
+    address: string;
+    latitude: number | null;
+    longitude: number | null;
+    resyUrl: string | null;
+  };
+  score: number;
+  breakdown: { taste: number; community: number; novelty: number; nearby: number };
+  avgRating: number | null;
+  raterCount: number;
+  distanceMiles: number | null;
+  reasons: string[];
+}
+
+export async function getSuggestion(params?: {
+  exclude?: string;
+  lat?: number;
+  lng?: number;
+}): Promise<SuggestResult | null> {
+  const query = new URLSearchParams();
+  if (params?.exclude) query.set('exclude', params.exclude);
+  if (params?.lat) query.set('lat', String(params.lat));
+  if (params?.lng) query.set('lng', String(params.lng));
+  const qs = query.toString();
+  return request<SuggestResult | null>(`/venues/suggest${qs ? `?${qs}` : ''}`);
+}
+
 // ── Venues ──
 
 export async function getVenues(params?: VenueSearchParams): Promise<Venue[]> {

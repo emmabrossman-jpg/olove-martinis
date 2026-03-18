@@ -1,7 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'olove-dev-secret-change-me';
+function getSecret() {
+  return process.env.JWT_SECRET || 'olove-dev-secret-change-me';
+}
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -16,7 +18,7 @@ export function authenticate(req: AuthRequest, res: Response, next: NextFunction
 
   const token = header.split(' ')[1];
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
+    const payload = jwt.verify(token, getSecret()) as { userId: string };
     req.userId = payload.userId;
     next();
   } catch {
@@ -25,5 +27,5 @@ export function authenticate(req: AuthRequest, res: Response, next: NextFunction
 }
 
 export function generateToken(userId: string): string {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '30d' });
+  return jwt.sign({ userId }, getSecret(), { expiresIn: '30d' });
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,15 +6,27 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
+  Modal,
+  Linking,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { getFeed } from '../api/client';
+import * as Location from 'expo-location';
+import { getFeed, getSuggestion, addWantToTry, SuggestResult } from '../api/client';
 import { FeedItem } from '../types';
-import { OliveRating } from '../components/OliveRating';
+import { OliveRating, OliveRatingDisplay } from '../components/OliveRating';
 import { BestForBadge } from '../components/BestForBadge';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { StripedBackground } from '../components/StripedBackground';
 import { colors, fonts, spacing } from '../theme';
+
+const LOADING_MESSAGES = [
+  'Shaking something up...',
+  'Consulting the olive oracle...',
+  'Finding your perfect martini...',
+  'One moment, stirring not shaking...',
+];
 
 function timeAgo(dateStr: string): string {
   const now = Date.now();
@@ -97,8 +109,55 @@ export function FeedScreen({ navigation }: any) {
     queryFn: () => getFeed(),
   });
 
+  const [suggesting, setSuggesting] = useState(false);
+  const [loadingMsg, setLoadingMsg] = useState('');
+  const [suggestion, setSuggestion] = useState<SuggestResult | null>(null);
+  const [showSuggestion, setShowSuggestion] = useState(false);
+  const [savedWtt, setSavedWtt] = useState(false);
+
+  const handleSuggest = useCallback(async (excludeId?: string) => {
+    setSuggesting(true);
+    setSavedWtt(false);
+    setLoadingMsg(LOADING_MESSAGES[Math.floor(Math.random() * LOADING_MESSAGES.length)]);
+
+    let lat: number | undefined;
+    let lng: number | undefined;
+    try {
+      const { status } = await Location.getForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const loc = await Location.getCurrentPositionAsync({});
+        lat = loc.coords.latitude;
+        lng = loc.coords.longitude;
+      }
+    } catch {}
+
+    try {
+      const result = await getSuggestion({ exclude: excludeId, lat, lng });
+      setSuggestion(result);
+      setShowSuggestion(true);
+    } catch {}
+    setSuggesting(false);
+  }, []);
+
   const handleVenuePress = (venueId: string) => {
     navigation.navigate('VenueDetail', { venueId });
+  };
+
+  const handleGetDirections = () => {
+    if (!suggestion?.venue.latitude || !suggestion?.venue.longitude) return;
+    const url = Platform.select({
+      ios: `maps:0,0?q=${suggestion.venue.latitude},${suggestion.venue.longitude}`,
+      default: `geo:${suggestion.venue.latitude},${suggestion.venue.longitude}`,
+    });
+    Linking.openURL(url);
+  };
+
+  const handleAddWantToTry = async () => {
+    if (!suggestion) return;
+    try {
+      await addWantToTry(suggestion.venue.id);
+      setSavedWtt(true);
+    } catch {}
   };
 
   return (
@@ -109,8 +168,58 @@ export function FeedScreen({ navigation }: any) {
             <Text style={styles.headerTitle}>olove</Text>
             <Text style={styles.headerSubtitle}>~ martinis ~</Text>
           </View>
-          <MaterialCommunityIcons name="fruit-citrus" size={36} color={colors.olive} />
+          <Ionicons name="ellipse" size={28} color={colors.olive} />
         </View>
+
+        {/* Suggestion modal */}
+        <Modal visible={showSuggestion} transparent animationType="fade">
+          <View style={suggestStyles.overlay}>
+            <View style={suggestStyles.modal}>
+              {suggestion ? (
+                <>
+                  <Text style={suggestStyles.name}>{suggestion.venue.name}</Text>
+                  <Text style={suggestStyles.neighborhood}>
+                    {suggestion.venue.neighborhood}
+                    {suggestion.distanceMiles != null ? ` · ${suggestion.distanceMiles} mi` : ''}
+                  </Text>
+                  {suggestion.avgRating != null && (
+                    <View style={suggestStyles.ratingRow}>
+                      <OliveRatingDisplay rating={suggestion.avgRating} size={20} />
+                    </View>
+                  )}
+                  <View style={suggestStyles.reasons}>
+                    {suggestion.reasons.map((r, i) => (
+                      <Text key={i} style={suggestStyles.reason}>{r}</Text>
+                    ))}
+                  </View>
+                  <View style={suggestStyles.buttons}>
+                    <TouchableOpacity
+                      style={suggestStyles.primaryBtn}
+                      onPress={handleAddWantToTry}
+                      disabled={savedWtt}
+                    >
+                      <Text style={suggestStyles.primaryBtnText}>
+                        {savedWtt ? 'Saved!' : 'Add to Want to Try'}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={suggestStyles.secondaryBtn} onPress={handleGetDirections}>
+                      <Text style={suggestStyles.secondaryBtnText}>Get Directions</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <TouchableOpacity onPress={() => handleSuggest(suggestion.venue.id)}>
+                    <Text style={suggestStyles.suggestAnother}>Suggest another</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <Text style={suggestStyles.empty}>No suggestions available right now</Text>
+              )}
+              <TouchableOpacity onPress={() => setShowSuggestion(false)} style={suggestStyles.closeBtn}>
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
         <FlatList
           data={feed || []}
           keyExtractor={(item) => item.id}
@@ -121,6 +230,23 @@ export function FeedScreen({ navigation }: any) {
             <RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor={colors.olive} />
           }
           contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <TouchableOpacity
+              style={suggestStyles.card}
+              onPress={() => handleSuggest()}
+              activeOpacity={0.8}
+              disabled={suggesting}
+            >
+              {suggesting ? (
+                <View style={suggestStyles.loadingRow}>
+                  <ActivityIndicator color={colors.white} size="small" />
+                  <Text style={suggestStyles.cardText}>{loadingMsg}</Text>
+                </View>
+              ) : (
+                <Text style={suggestStyles.cardText}>Suggest a bar tonight</Text>
+              )}
+            </TouchableOpacity>
+          }
           ListEmptyComponent={
             !isLoading ? (
               <View style={styles.empty}>
@@ -286,5 +412,117 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontFamily: fonts.body,
     marginTop: 4,
+  },
+});
+
+const suggestStyles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.olive,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: spacing.cardGap,
+    alignItems: 'center',
+  },
+  cardText: {
+    fontSize: 18,
+    fontFamily: fonts.headingItalic,
+    color: colors.white,
+    letterSpacing: 0.5,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modal: {
+    backgroundColor: colors.cream,
+    borderRadius: 24,
+    padding: 28,
+    marginHorizontal: 24,
+    width: '88%',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.sage,
+  },
+  closeBtn: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+  },
+  name: {
+    fontSize: 28,
+    fontFamily: fonts.headingItalic,
+    color: colors.olive,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  neighborhood: {
+    fontSize: 14,
+    fontFamily: fonts.body,
+    color: colors.textLight,
+    marginTop: 4,
+  },
+  ratingRow: {
+    marginTop: 12,
+  },
+  reasons: {
+    marginTop: 16,
+    alignSelf: 'stretch',
+    gap: 6,
+  },
+  reason: {
+    fontSize: 14,
+    fontFamily: fonts.body,
+    color: colors.fern,
+    textAlign: 'center',
+  },
+  buttons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 20,
+    alignSelf: 'stretch',
+  },
+  primaryBtn: {
+    flex: 1,
+    backgroundColor: colors.olive,
+    borderRadius: 12,
+    padding: 14,
+    alignItems: 'center',
+  },
+  primaryBtnText: {
+    color: colors.white,
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 14,
+  },
+  secondaryBtn: {
+    flex: 1,
+    borderRadius: 12,
+    padding: 14,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.olive,
+  },
+  secondaryBtnText: {
+    color: colors.olive,
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 14,
+  },
+  suggestAnother: {
+    fontSize: 14,
+    fontFamily: fonts.bodyMedium,
+    color: colors.fern,
+    marginTop: 16,
+  },
+  empty: {
+    fontSize: 16,
+    fontFamily: fonts.body,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
 });
