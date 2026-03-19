@@ -50,7 +50,7 @@ export async function searchPlace(query: string): Promise<PlaceResult | null> {
       return null;
     }
 
-    const data = await res.json();
+    const data: any = await res.json();
     if (!data.places || data.places.length === 0) return null;
 
     const place = data.places[0];
@@ -97,7 +97,7 @@ export async function getPlaceSummary(query: string): Promise<PlaceDetails | nul
     });
 
     if (!res.ok) return null;
-    const data = await res.json();
+    const data: any = await res.json();
     if (!data.places || data.places.length === 0) return null;
 
     const place = data.places[0];

@@ -17,7 +17,7 @@ export async function geocodeAddress(address: string): Promise<GeoResult | null>
 
     if (!res.ok) return null;
 
-    const data = await res.json();
+    const data: any = await res.json();
     if (!data.length) return null;
 
     return {
