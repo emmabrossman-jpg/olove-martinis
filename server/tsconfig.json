@@ -43,5 +43,11 @@
 
     "esModuleInterop": true,
     "resolveJsonModule": true,
-  }
+  },
+  "exclude": [
+    "prisma/seed.ts",
+    "prisma/seed-venues.ts",
+    "prisma/backfill-coordinates.ts",
+    "prisma.config.ts"
+  ]
 }
