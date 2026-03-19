@@ -14,12 +14,9 @@ import {
   VenueRating,
   BestForTag,
 } from '../types';
+import { API_URL } from '../config';
 
-const API_BASE = __DEV__
-  ? Platform.OS === 'web'
-    ? 'http://localhost:3000/api/v1'
-    : 'http://192.168.1.36:3000/api/v1'
-  : 'https://your-production-url.com/api/v1'; // TODO: update for prod
+const API_BASE = API_URL;
 
 const TOKEN_KEY = 'auth_token';
 
